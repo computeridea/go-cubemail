@@ -19,4 +19,6 @@ type UserSettings struct {
 	// TagColors is a JSON object mapping tag ids (label1..label5) to #rrggbb colors.
 	// Empty means the theme's default colors. No `default:` tag, for the same reason as Theme.
 	TagColors string `gorm:"type:text"`
+	// KeepUnreadOnOpen keeps a message unread when opened: it stays bold until the user marks it read.
+	KeepUnreadOnOpen bool `gorm:"default:false"`
 }

@@ -37,6 +37,8 @@ type settingsRequest struct {
 	Theme *string `json:"theme"`
 	// TagColors maps tag ids (label1..label5) to #rrggbb colors; an empty object resets the defaults.
 	TagColors *map[string]string `json:"tag_colors"`
+	// KeepUnreadOnOpen keeps a message unread when opened, until the user marks it read.
+	KeepUnreadOnOpen *bool `json:"keep_unread_on_open"`
 }
 
 // settingsResponse is the JSON shape returned by GET /api/v1/settings.
@@ -52,6 +54,8 @@ type settingsResponse struct {
 	Theme string `json:"theme"`
 	// TagColors maps tag ids (label1..label5) to #rrggbb colors.
 	TagColors map[string]string `json:"tag_colors"`
+	// KeepUnreadOnOpen keeps a message unread when opened, until the user marks it read.
+	KeepUnreadOnOpen bool `json:"keep_unread_on_open"`
 }
 
 // tagColorPattern is the accepted shape of a tag color (hex, 6 digits).
@@ -97,8 +101,9 @@ func toSettingsResponse(s *model.UserSettings) settingsResponse {
 		SignaturePos: s.SignaturePos,
 		OOFEnabled:   s.OOFEnabled,
 		OOFMessage:   s.OOFMessage,
-		Theme:        themeID,
-		TagColors:    decodeTagColors(s.TagColors),
+		Theme:            themeID,
+		TagColors:        decodeTagColors(s.TagColors),
+		KeepUnreadOnOpen: s.KeepUnreadOnOpen,
 	}
 }
 
@@ -215,6 +220,9 @@ func (h *SettingsHandler) SaveSettings(c *echo.Context) error {
 	}
 	if req.Theme != nil {
 		s.Theme = *req.Theme
+	}
+	if req.KeepUnreadOnOpen != nil {
+		s.KeepUnreadOnOpen = *req.KeepUnreadOnOpen
 	}
 	if req.TagColors != nil {
 		if len(*req.TagColors) == 0 {

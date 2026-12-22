@@ -217,6 +217,8 @@ export interface UserSettings {
   theme: string
   /** Custom colors of the five labels: { label1: '#rrggbb', ... }; missing tags use the theme default */
   tag_colors: Record<string, string>
+  /** True = opening a message does not mark it read; it stays unread until marked read by hand */
+  keep_unread_on_open: boolean
 }
 
 /**

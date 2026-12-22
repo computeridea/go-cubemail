@@ -108,6 +108,7 @@ const prefs = reactive<UserSettings>({
   oof_message: '',
   theme: '',
   tag_colors: {},
+  keep_unread_on_open: false,
 })
 const savingPrefs = ref(false)
 
@@ -364,6 +365,18 @@ async function savePrefs() {
             <option v-for="df in DATE_FORMATS" :key="df.value" :value="df.value">{{ df.label }}</option>
           </select>
         </div>
+
+        <!-- Keep unread on open -->
+        <label class="flex items-start gap-2 cursor-pointer text-[13px]">
+          <input type="checkbox" v-model="prefs.keep_unread_on_open" class="checkbox mt-0.5" />
+          <span>
+            Mantieni il grassetto all'apertura
+            <span class="block text-[11.5px] text-fg-muted">
+              I nuovi messaggi restano non letti anche se li apri. Toglili dai non letti solo con «Segna come letto»
+              (tasto M).
+            </span>
+          </span>
+        </label>
 
         <!-- Compose HTML -->
         <label class="flex items-center gap-2 cursor-pointer text-[13px]">

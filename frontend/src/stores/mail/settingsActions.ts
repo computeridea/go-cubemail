@@ -25,6 +25,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   oof_message: '',
   theme: '',
   tag_colors: {},
+  keep_unread_on_open: false,
 }
 
 export function useSettingsActions({ auth, toast, identities, settings }: SettingsActionsContext) {

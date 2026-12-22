@@ -224,12 +224,14 @@ export const useMailStore = defineStore('mail', () => {
 
   /**
    * Monitors selected email swaps to automatically schedule seen/read flag toggles
-   * after 400ms if the email opened was unread.
+   * after 400ms if the email opened was unread. Skipped when the user chose to keep
+   * messages unread on open: then only marking read by hand removes the bold.
    */
   watch(selectedId, () => {
     const s = selected.value
     if (s?.unread)
       setTimeout(() => {
+        if (settings.value?.keep_unread_on_open) return
         const m = mails.value.find((x) => x.id === s.id)
         if (m) {
           m.unread = false
