@@ -101,7 +101,7 @@ export function useFolderActions({
    */
   async function onFolderMenu(action: string, f: Folder | null): Promise<void> {
     if (action === 'new' || action === 'subfolder') {
-      const promptLabel = action === 'subfolder' && f ? `New subfolder inside "${f.label}":` : 'New folder name:'
+      const promptLabel = action === 'subfolder' && f ? `Nuova sottocartella in "${f.label}":` : 'Nome della nuova cartella:'
       const name = await dialog.prompt(promptLabel)
       if (!name || typeof name !== 'string' || !name.trim()) return
       if (auth.isApiOnline) {
@@ -118,14 +118,14 @@ export function useFolderActions({
               : e instanceof Error
                 ? e.message
                 : String(e)
-          await dialog.alert('Failed to create folder: ' + msg)
+          await dialog.alert('Creazione cartella non riuscita: ' + msg)
         }
       }
       return
     }
     if (!f) return
     if (action === 'rename') {
-      const next = await dialog.prompt('Rename folder:', f.label)
+      const next = await dialog.prompt('Rinomina cartella:', f.label)
       if (!next || typeof next !== 'string' || !next.trim()) return
       if (auth.isApiOnline) {
         const fd = new FormData()
@@ -142,7 +142,7 @@ export function useFolderActions({
               : e instanceof Error
                 ? e.message
                 : String(e)
-          await dialog.alert('Failed to rename folder: ' + msg)
+          await dialog.alert('Rinomina cartella non riuscita: ' + msg)
         }
       } else {
         const x = folders.value.find((x) => x.id === f.id)
@@ -160,8 +160,8 @@ export function useFolderActions({
     } else if (action === 'empty') {
       const isTrash = f.id === 'trash'
       const confirmMsg = isTrash
-        ? `Permanently delete all messages in "${f.label}"? This cannot be undone.`
-        : `Move all messages in "${f.label}" to Trash?`
+        ? `Eliminare per sempre tutti i messaggi in "${f.label}"? L'operazione non si può annullare.`
+        : `Spostare tutti i messaggi in "${f.label}" nel Cestino?`
       if (!(await dialog.confirm(confirmMsg))) return
 
       // Retrieve all email messages currently assigned to this folder
@@ -201,7 +201,7 @@ export function useFolderActions({
         axios.delete(`${API_BASE}/mail/${encodeURIComponent(f.name || f.label)}`).catch(() => {})
       }
     } else if (action === 'delete') {
-      if (!(await dialog.confirm(`Delete folder "${f.label}"?`))) return
+      if (!(await dialog.confirm(`Eliminare la cartella "${f.label}"?`))) return
       if (auth.isApiOnline) {
         const fd = new FormData()
         fd.append('name', f.name || f.label)
@@ -217,14 +217,14 @@ export function useFolderActions({
               : e instanceof Error
                 ? e.message
                 : String(e)
-          await dialog.alert('Failed to delete folder: ' + msg)
+          await dialog.alert('Eliminazione cartella non riuscita: ' + msg)
         }
       } else {
         folders.value = folders.value.filter((x) => x.id !== f.id)
         if (folder.value === f.id) folder.value = 'inbox'
       }
     } else if (action === 'properties') {
-      await dialog.alert(`Folder properties\n\nName: ${f.label}\nType: ${f.custom ? 'User folder' : 'System folder'}`)
+      await dialog.alert(`Proprietà cartella\n\nNome: ${f.label}\nTipo: ${f.custom ? 'Cartella utente' : 'Cartella di sistema'}`)
     }
   }
 

@@ -6,7 +6,7 @@
  * Only role values of the contract in ../styles/contract.css.
  */
 :root[data-theme='apple-mail-dark'] {
-  --theme-label: 'Apple Mail (dark)';
+  --theme-label: 'Apple Mail (scuro)';
   --theme-scheme: dark;
   --theme-order: 50;
 

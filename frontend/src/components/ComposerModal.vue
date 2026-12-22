@@ -226,7 +226,7 @@ const body = ref(buildInitHtml())
 async function send() {
   sendError.value = ''
   if (!to.value.trim()) {
-    sendError.value = 'Please enter a recipient.'
+    sendError.value = 'Inserisci un destinatario.'
     return
   }
 
@@ -252,10 +252,10 @@ async function send() {
   sending.value = true
   try {
     await axios.post(`${API_BASE}/compose/send`, fd)
-    toastStore.success('Message sent successfully.')
+    toastStore.success('Messaggio inviato.')
     emit('close')
   } catch (e: any) {
-    sendError.value = e.response?.data?.error || 'Failed to send. Please try again.'
+    sendError.value = e.response?.data?.error || 'Invio non riuscito. Riprova.'
   } finally {
     sending.value = false
   }
@@ -269,11 +269,11 @@ function backdrop(e) {
 
 <template>
   <div class="modal-wrap" @click="backdrop">
-    <div class="composer-shell" role="dialog" aria-label="New message">
+    <div class="composer-shell" role="dialog" aria-label="Nuovo messaggio">
       <!-- Header -->
       <div class="on-header bg-header text-on-header py-2 px-3 flex items-center gap-2 text-[13px] font-semibold">
         <Icon name="pencil-line" :size="14" />
-        <span>{{ prefill?.subj ? 'Re: ' + (subj || 'Message') : 'New Message' }}</span>
+        <span>{{ prefill?.subj ? 'Re: ' + (subj || 'Messaggio') : 'Nuovo messaggio' }}</span>
         <button
           class="ml-auto cursor-pointer w-[22px] h-[22px] grid place-items-center bg-transparent border border-header-control-line text-on-header hover:bg-header-hover text-[11px]"
           type="button"
@@ -285,7 +285,7 @@ function backdrop(e) {
 
       <!-- From identity row -->
       <div v-if="mailStore.identities.length > 1" class="composer-field">
-        <label>From</label>
+        <label>Da</label>
         <select
           class="border-0 bg-transparent text-[13px] text-fg w-full"
           @change="
@@ -302,7 +302,7 @@ function backdrop(e) {
         </select>
       </div>
       <div v-else-if="activeIdentity" class="composer-field">
-        <label>From</label>
+        <label>Da</label>
         <span class="text-[13px] text-fg-muted">
           {{
             activeIdentity.display_name
@@ -313,11 +313,11 @@ function backdrop(e) {
       </div>
 
       <div class="composer-field" style="position: relative">
-        <label>To</label>
+        <label>A</label>
         <input
           ref="toRef"
           v-model="to"
-          placeholder="recipient@example.com"
+          placeholder="destinatario@esempio.it"
           autocomplete="off"
           @input="onToInput"
           @blur="onToBlur"
@@ -355,15 +355,15 @@ function backdrop(e) {
       </div>
       <div v-else class="py-1 px-2.5 border-b border-line-soft bg-surface-2">
         <a href="#" @click.prevent="showCc = true" class="text-[11px] text-link no-underline hover:underline"
-          >+ Add Cc / Bcc</a
+          >+ Aggiungi Cc</a
         >
       </div>
       <div class="composer-field">
-        <label>Subject</label>
-        <input v-model="subj" placeholder="Subject" />
+        <label>Oggetto</label>
+        <input v-model="subj" placeholder="Oggetto" />
       </div>
 
-      <RichTextEditor v-model="body" placeholder="Write your message…" :min-height="433" />
+      <RichTextEditor v-model="body" placeholder="Scrivi il messaggio…" :min-height="433" />
 
       <!-- Attachments bar -->
       <div v-if="attachments.length" class="flex flex-wrap gap-1.5 px-3 py-2 bg-surface-2 border-t border-line-soft">
@@ -371,7 +371,7 @@ function backdrop(e) {
           class="text-[10.5px] uppercase text-fg-subtle tracking-wider font-semibold self-center mr-1 flex items-center gap-1"
         >
           <Icon name="paperclip" :size="11" />
-          {{ attachments.length }} attachment{{ attachments.length > 1 ? 's' : '' }}
+          {{ attachments.length }} {{ attachments.length > 1 ? 'allegati' : 'allegato' }}
         </span>
         <div
           v-for="(f, i) in attachments"
@@ -401,12 +401,12 @@ function backdrop(e) {
 
       <!-- Footer actions -->
       <div class="py-2 px-2.5 bg-surface-2 border-t border-line flex items-center gap-1.5">
-        <button class="tbtn" type="button" @click="openFilePicker"><Icon name="paperclip" :size="13" /> Attach</button>
+        <button class="tbtn" type="button" @click="openFilePicker"><Icon name="paperclip" :size="13" /> Allega</button>
         <div class="ml-auto flex gap-1.5">
-          <button class="tbtn" type="button" :disabled="sending" @click="$emit('close')">Discard</button>
+          <button class="tbtn" type="button" :disabled="sending" @click="$emit('close')">Scarta</button>
           <button class="tbtn tbtn-primary" type="button" :disabled="sending" @click="send">
             <Icon :name="sending ? 'loader-2' : 'send'" :size="13" :class="{ 'animate-spin': sending }" />
-            {{ sending ? 'Sending…' : 'Send' }}
+            {{ sending ? 'Invio…' : 'Invia' }}
           </button>
         </div>
       </div>

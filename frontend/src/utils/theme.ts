@@ -4,7 +4,7 @@
  * `data-theme` attribute (see styles/contract.css and themes/); this module is the only writer of that attribute.
  */
 
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 /** One entry of the theme registry served by `GET /api/v1/themes`. */
 export interface ThemeInfo {
@@ -18,6 +18,9 @@ const CACHE_KEY = 'gorc_theme'
 
 /** Id of the theme applied to the document; reactive so views can recompute what they derive from roles. */
 export const activeTheme = ref(document.documentElement.dataset.theme || '')
+
+/** True when a Thunderbird theme is active: those themes also switch the layout to the Thunderbird one. */
+export const isThunderbirdTheme = computed(() => activeTheme.value === 'thunderbird' || activeTheme.value === 'thunderbird-dark')
 
 /** Returns the registered theme with this id, or the default one (or the first entry) when it is unknown. */
 export function resolveTheme(id: string, registry: ThemeInfo[], defaultId: string): ThemeInfo | undefined {

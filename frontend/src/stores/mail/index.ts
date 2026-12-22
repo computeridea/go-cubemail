@@ -96,6 +96,10 @@ export const useMailStore = defineStore('mail', () => {
   const sourceMail = ref<MailMessage | null>(null)
   /** Raw MIME RFC 822 source text loaded from backend */
   const sourceRaw = ref('')
+  /** Quick filter bar state (Thunderbird-style filters on the message list) */
+  const quickFilter = ref({ unread: false, starred: false, contacts: false, attachments: false })
+  /** Field searched by the filter text in the Thunderbird "Filter messages by" row ('all' = every field) */
+  const filterField = ref<'all' | 'from' | 'to' | 'subject' | 'body'>('all')
   /** Active sort field for the mail list */
   const sortBy = ref<'date' | 'from' | 'subject' | 'size'>('date')
   /** Active sort direction for the mail list */
@@ -113,15 +117,42 @@ export const useMailStore = defineStore('mail', () => {
         ? mails.value.filter((m) => m.starred)
         : mails.value.filter((m) => m.folder === folder.value)
     const q = query.value.trim().toLowerCase()
-    if (q)
-      xs = xs.filter(
-        (m) =>
-          m.from?.name?.toLowerCase().includes(q) ||
-          m.from?.addr?.toLowerCase().includes(q) ||
-          m.subject?.toLowerCase().includes(q) ||
-          m.snippet?.toLowerCase().includes(q) ||
-          (m.attachments || []).some((a) => a.name?.toLowerCase().includes(q)),
-      )
+    if (q) {
+      const matchFrom = (m: MailMessage) =>
+        !!m.from?.name?.toLowerCase().includes(q) || !!m.from?.addr?.toLowerCase().includes(q)
+      const matchTo = (m: MailMessage) => !!m.to?.toLowerCase().includes(q)
+      const matchSubject = (m: MailMessage) => !!m.subject?.toLowerCase().includes(q)
+      const matchBody = (m: MailMessage) =>
+        !!m.snippet?.toLowerCase().includes(q) || (m.body || []).some((p) => p.toLowerCase().includes(q))
+      xs = xs.filter((m) => {
+        switch (filterField.value) {
+          case 'from':
+            return matchFrom(m)
+          case 'to':
+            return matchTo(m)
+          case 'subject':
+            return matchSubject(m)
+          case 'body':
+            return matchBody(m)
+          default:
+            return (
+              matchFrom(m) ||
+              matchTo(m) ||
+              matchSubject(m) ||
+              matchBody(m) ||
+              (m.attachments || []).some((a) => a.name?.toLowerCase().includes(q))
+            )
+        }
+      })
+    }
+    // Quick filter bar: each toggle narrows the list, all toggles combine with the search text
+    if (quickFilter.value.unread) xs = xs.filter((m) => m.unread)
+    if (quickFilter.value.starred) xs = xs.filter((m) => m.starred)
+    if (quickFilter.value.attachments) xs = xs.filter((m) => (m.attachments?.length ?? 0) > 0)
+    if (quickFilter.value.contacts) {
+      const known = new Set(contacts.value.map((c) => (c.email || '').toLowerCase()))
+      xs = xs.filter((m) => known.has((m.from?.addr || '').toLowerCase()))
+    }
     const dir = sortDir.value === 'asc' ? 1 : -1
     const byDate = (a: MailMessage, b: MailMessage) => parseMailDate(b.rawDate) - parseMailDate(a.rawDate)
     return [...xs].sort((a, b) => {
@@ -166,6 +197,12 @@ export const useMailStore = defineStore('mail', () => {
 
   /** Resolves text display label for the viewed folder (e.g. "Inbox") */
   const currentFolderLabel = computed(() => folders.value.find((f) => f.id === folder.value)?.label || 'Inbox')
+
+  /** Total number of messages in the current folder, without the quick filters */
+  const currentFolderTotal = computed(() => {
+    if (folder.value === 'starred') return mails.value.filter((m) => m.starred).length
+    return mails.value.filter((m) => m.folder === folder.value).length
+  })
 
   // ── Watchers ───────────────────────────────────────────────────────────────
 
@@ -283,11 +320,11 @@ export const useMailStore = defineStore('mail', () => {
     const uid = msg?.calendarInfo?.uid
     if (!uid || !auth.isApiOnline) {
       const labels: Record<string, string> = {
-        ACCEPTED: 'Invitation accepted.',
-        DECLINED: 'Invitation declined.',
-        TENTATIVE: 'Marked as tentative.',
+        ACCEPTED: 'Invito accettato.',
+        DECLINED: 'Invito rifiutato.',
+        TENTATIVE: 'Segnato come forse.',
       }
-      toast.success(labels[status] ?? 'Response sent.')
+      toast.success(labels[status] ?? 'Risposta inviata.')
       return
     }
     try {
@@ -300,19 +337,19 @@ export const useMailStore = defineStore('mail', () => {
         location: msg.calendarInfo?.location ?? '',
       })
       const labels: Record<string, string> = {
-        ACCEPTED: 'Invitation accepted.',
-        DECLINED: 'Invitation declined.',
-        TENTATIVE: 'Marked as tentative.',
+        ACCEPTED: 'Invito accettato.',
+        DECLINED: 'Invito rifiutato.',
+        TENTATIVE: 'Segnato come forse.',
       }
-      toast.success(labels[status] ?? 'Response sent.')
+      toast.success(labels[status] ?? 'Risposta inviata.')
       if (calEvents.value.length > 0) await calendarApi.fetchEvents()
     } catch {
-      toast.error('Failed to send RSVP response.')
+      toast.error('Invio della risposta non riuscito.')
     }
   }
 
   function calendarDelegate(): void {
-    toast.info('Delegate feature not yet available.')
+    toast.info('Funzione di delega non ancora disponibile.')
   }
 
   function calendarAddToCalendar(): void {
@@ -322,7 +359,7 @@ export const useMailStore = defineStore('mail', () => {
     if (ics) {
       window.open(`/api/v1/mail/${encodeURIComponent(msg.folder)}/${msg.id}/attachment/${ics.part}`, '_blank')
     } else {
-      toast.info('No calendar file found in this message.')
+      toast.info('Nessun file di calendario in questo messaggio.')
     }
   }
 
@@ -357,6 +394,8 @@ export const useMailStore = defineStore('mail', () => {
     composer,
     sourceMail,
     sourceRaw,
+    quickFilter,
+    filterField,
     sortBy,
     sortDir,
     // settings state
@@ -374,6 +413,7 @@ export const useMailStore = defineStore('mail', () => {
     counts,
     selected,
     currentFolderLabel,
+    currentFolderTotal,
     // api
     loadFromApi,
     fetchFolderMessages,

@@ -6,8 +6,15 @@ import (
 	"fmt"
 	netmail "net/mail"
 	"net/smtp"
+	"os"
 	"strings"
 )
+
+// tlsInsecure reports whether GORC_SMTP_TLS_INSECURE=true was set: skip certificate
+// verification for an SMTP server reached through an internal container name.
+func tlsInsecure() bool {
+	return strings.EqualFold(os.Getenv("GORC_SMTP_TLS_INSECURE"), "true")
+}
 
 // SendRaw transmits a complete RFC822 message via SMTP using the configured server.
 //
@@ -98,7 +105,7 @@ func sendRawSTARTTLS(addr, host string, auth smtp.Auth, from string, to []string
 	defer client.Close()
 
 	if ok, _ := client.Extension("STARTTLS"); ok {
-		tlsCfg := &tls.Config{ServerName: host}
+		tlsCfg := &tls.Config{ServerName: host, InsecureSkipVerify: tlsInsecure()}
 		if err := client.StartTLS(tlsCfg); err != nil {
 			return fmt.Errorf("starttls: %w", err)
 		}
@@ -137,7 +144,7 @@ func sendRawSTARTTLS(addr, host string, auth smtp.Auth, from string, to []string
 
 // sendRawSMTPS delivers a message over implicit TLS (typical port 465).
 func sendRawSMTPS(addr, host string, auth smtp.Auth, from string, to []string, raw []byte) error {
-	conn, err := tls.Dial("tcp", addr, &tls.Config{ServerName: host})
+	conn, err := tls.Dial("tcp", addr, &tls.Config{ServerName: host, InsecureSkipVerify: tlsInsecure()})
 	if err != nil {
 		return fmt.Errorf("tls dial: %w", err)
 	}

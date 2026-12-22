@@ -207,7 +207,7 @@ export function useMailActions({
             })
           }
         } catch (e: any) {
-          toast.error('Failed to create Archive folder on server: ' + (e.response?.data?.error || e.message))
+          toast.error('Creazione cartella Archivi sul server non riuscita: ' + (e.response?.data?.error || e.message))
           return
         }
       } else {
@@ -230,7 +230,7 @@ export function useMailActions({
     }
 
     // 5. Show success toast in English
-    toast.success('This message was successfully archived!')
+    toast.success('Messaggio archiviato.')
   }
 
   /**
@@ -354,5 +354,21 @@ export function useMailActions({
     }
   }
 
-  return { selectMsg, toggleSelect, toggleRead, archiveMail, moveMail, deleteMail }
+  /**
+   * Moves the active message (or the checked batch) to the Junk folder,
+   * then focuses the next message in the list.
+   */
+  async function spamMail(): Promise<void> {
+    const ids = _resolveIds()
+    if (!ids.length) return
+    const firstIdx = visibleMails.value.findIndex((m) => m.id === ids[0])
+    const remaining = visibleMails.value.filter((m) => !ids.includes(m.id))
+    const next = remaining[firstIdx] || remaining[firstIdx - 1] || null
+    await moveMail('junk', ids)
+    selectedId.value = next?.id ?? null
+    if (next && auth.isApiOnline) await fetchMessageBody(next.id)
+    toast.success('Messaggio segnato come spam.')
+  }
+
+  return { selectMsg, toggleSelect, toggleRead, archiveMail, moveMail, deleteMail, spamMail }
 }

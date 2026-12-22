@@ -31,6 +31,8 @@ export const useAuthStore = defineStore('auth', () => {
   const loginUser = ref('')
   /** Password field model in the login form view */
   const loginPwd = ref('')
+  /** "Stay signed in" checkbox: keeps the session cookie for 30 days */
+  const remember = ref(true)
   /** True if the login network transaction is active */
   const loginBusy = ref(false)
   /** Stores the active validation or login transaction error string */
@@ -102,30 +104,40 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   /**
-   * Performs form validations, formatting, and submits login credentials.
-   * Compiles url-encoded parameters containing credentials.
-   * On success, initializes authorized states and retrieves profile parameters.
+   * Validates the login form fields and fills the error messages.
+   * Returns true when the form can be submitted.
    */
-  async function handleLogin(): Promise<void> {
+  function validateLogin(): boolean {
     loginErr.value = null
     loginUserBad.value = false
     loginPwdBad.value = false
     const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRe.test(loginUser.value.trim())) {
       loginUserBad.value = true
-      loginErr.value = 'Please enter a valid email address.'
-      return
+      loginErr.value = 'Inserisci un indirizzo email valido.'
+      return false
     }
     if (loginPwd.value.length < 4) {
       loginPwdBad.value = true
-      loginErr.value = 'Please enter your password.'
-      return
+      loginErr.value = 'Inserisci la password.'
+      return false
     }
+    return true
+  }
+
+  /**
+   * Performs form validations, formatting, and submits login credentials.
+   * Compiles url-encoded parameters containing credentials.
+   * On success, initializes authorized states and retrieves profile parameters.
+   */
+  async function handleLogin(): Promise<void> {
+    if (!validateLogin()) return
     loginBusy.value = true
     try {
       const params = new URLSearchParams()
       params.append('username', loginUser.value)
       params.append('password', loginPwd.value)
+      params.append('remember', remember.value ? '1' : '0')
       await axios.post(`${API_BASE}/auth/login`, params, {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       })
@@ -142,9 +154,9 @@ export const useAuthStore = defineStore('auth', () => {
     } catch (e: unknown) {
       if (e && typeof e === 'object' && 'response' in e) {
         loginPwdBad.value = true
-        loginErr.value = 'The username or password you entered is incorrect.'
+        loginErr.value = 'Nome utente o password non corretti.'
       } else {
-        loginErr.value = 'Server unavailable. Please try again later.'
+        loginErr.value = 'Server non disponibile. Riprova più tardi.'
       }
     } finally {
       loginBusy.value = false
@@ -174,11 +186,13 @@ export const useAuthStore = defineStore('auth', () => {
     setTheme,
     loginUser,
     loginPwd,
+    remember,
     loginBusy,
     loginErr,
     loginUserBad,
     loginPwdBad,
     checkSession,
+    validateLogin,
     handleLogin,
     handleLogout,
     fetchQuota,

@@ -28,7 +28,12 @@ type IMAPSession struct {
 	Username    string
 	EncPassword string    // AES-GCM encrypted password (base64-encoded)
 	LastUsed    time.Time
+	// Remember keeps the session alive for rememberMaxIdle instead of the idle timeout.
+	Remember bool
 }
+
+// rememberMaxIdle is how long a "stay signed in" session stays valid without use.
+const rememberMaxIdle = 30 * 24 * time.Hour
 
 var (
 	store   = map[string]*IMAPSession{}
@@ -53,6 +58,7 @@ func InitDB(db *gorm.DB) {
 			Username:    ds.Username,
 			EncPassword: ds.EncPassword,
 			LastUsed:    ds.LastUsed,
+			Remember:    ds.Remember,
 		}
 	}
 	slog.Info("Sessions loaded from database", "total", len(store))
@@ -70,6 +76,7 @@ func saveToDB(id string, s *IMAPSession) {
 		Username:    s.Username,
 		EncPassword: s.EncPassword,
 		LastUsed:    s.LastUsed,
+		Remember:    s.Remember,
 	}
 	if err := globalDB.Save(&dbSess).Error; err != nil {
 		slog.Error("Failed to save session to database", "error", err)
@@ -205,11 +212,15 @@ func All() map[string]*IMAPSession {
 func Cleanup(maxIdle time.Duration) {
 	storeMu.Lock()
 	defer storeMu.Unlock()
-	cutoff := time.Now().Add(-maxIdle)
+	now := time.Now()
 	var toDelete []string
-	
+
 	for id, s := range store {
-		if s.LastUsed.Before(cutoff) {
+		limit := maxIdle
+		if s.Remember {
+			limit = rememberMaxIdle
+		}
+		if s.LastUsed.Before(now.Add(-limit)) {
 			delete(store, id)
 			toDelete = append(toDelete, id)
 		}

@@ -19,7 +19,7 @@ import type { RichTextEditorProps, RichTextEditorEmits, RichTextEditorExpose } f
 
 /** Component props (v-model friendly + optional presentation controls) */
 const props = withDefaults(defineProps<RichTextEditorProps>(), {
-  placeholder: 'Write your message…',
+  placeholder: 'Scrivi il messaggio…',
   minHeight: 380,
   maxHeight: 520,
 })

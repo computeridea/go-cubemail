@@ -137,12 +137,12 @@ export function useContactActions({ auth, toast, contacts, contactModal, editing
       const { imported, total } = res.data
       await fetchContacts()
       if (imported === 0) {
-        toast.warning(`No contacts found in file (${total} rows checked).`)
+        toast.warning(`Nessun contatto trovato nel file (${total} righe controllate).`)
       } else {
-        toast.success(`Imported ${imported} contact${imported !== 1 ? 's' : ''} successfully.`)
+        toast.success(`Importati ${imported} contatt${imported === 1 ? 'o' : 'i'}.`)
       }
     } catch (e: any) {
-      toast.error(e.response?.data?.error || 'Failed to import contacts.')
+      toast.error(e.response?.data?.error || 'Importazione contatti non riuscita.')
     }
   }
 

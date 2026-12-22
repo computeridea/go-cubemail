@@ -1,0 +1,333 @@
+/*
+ * Thunderbird layout. These rules apply only while a Thunderbird theme is active:
+ * the themes carry the colors (as role values) and this file gives the Thunderbird
+ * 115 "Supernova" arrangement: tab strip with the blue New Message button, folder
+ * tree with the account header, quick filter bar, column headers, one-line message
+ * rows and the labelled action buttons of the reading pane.
+ */
+@layer components {
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-appbar {
+    height: 38px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-newmsg {
+    height: 26px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-tabs {
+    margin-left: 4px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-tab {
+    border: 0;
+    border-right: 1px solid var(--color-header-line);
+    background: transparent;
+    color: var(--color-on-header-muted);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-tab:hover {
+    background: var(--color-header-hover);
+    color: var(--color-on-header);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-tab.tab-on {
+    background-color: var(--color-tab-on);
+    background-image: none;
+    color: var(--color-on-tab-on);
+    box-shadow: inset 0 2px 0 var(--color-tab-mark);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-global-search {
+    max-width: 240px;
+    flex: 0 1 240px;
+    height: 24px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-global-search input {
+    height: 24px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-search-clear {
+    border: 0;
+    background: transparent;
+    color: var(--color-fg-muted);
+    padding: 0 6px;
+    cursor: pointer;
+  }
+
+  /* Folder pane */
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .tb-account {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px 4px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--color-fg-strong);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item {
+    margin-inline: 0;
+    padding: 4px 10px 4px 22px;
+    border-left: 0;
+    border-radius: 0;
+    gap: 6px;
+    font-size: 12.5px;
+    min-height: 24px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item .ic {
+    color: var(--color-count);
+  }
+  /* Coloured folder icons, as in Thunderbird (role colours, so they follow the theme) */
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item:not(.active) .ic.tb-ic-inbox {
+    color: var(--color-link);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item:not(.active) .ic.tb-ic-drafts {
+    color: var(--color-warn);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item:not(.active) .ic.tb-ic-sent {
+    color: var(--color-ok);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item:not(.active) .ic.tb-ic-trash {
+    color: var(--color-danger);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item:not(.active) .ic.tb-ic-junk {
+    color: var(--color-star);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item:not(.active) .ic.tb-ic-archive {
+    color: var(--color-accent-strong);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item:not(.active) .ic.tb-ic-starred {
+    color: var(--color-star);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item:not(.active) .ic.tb-ic-shared {
+    color: var(--color-link);
+  }
+  /* Personal folders: gold folder icon, like Thunderbird */
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item:not(.active) .ic.tb-ic-folder {
+    color: var(--color-star);
+  }
+  /* Unread count in bold, total in normal weight, like Thunderbird */
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item .count .unread {
+    font-weight: 700;
+    color: var(--color-fg-strong);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item.active .count .unread {
+    color: var(--color-on-sidebar-active);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item .count {
+    font-size: 12px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item.active {
+    background: var(--color-sidebar-active);
+    color: var(--color-on-sidebar-active);
+    font-weight: 600;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item.active .ic,
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-sidebar .side-item.active .count {
+    color: var(--color-on-sidebar-active);
+  }
+
+  /* Message list */
+  /* Message list above the reading pane */
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-mail-list {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-list-title {
+    min-height: 26px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-quickfilter {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-filter-input {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1 1 120px;
+    min-width: 110px;
+    height: 24px;
+    padding: 0 6px;
+    background: var(--color-field);
+    border: 1px solid var(--color-field-line);
+    border-radius: var(--radius-control);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-filter-input:focus-within {
+    border-color: var(--color-field-focus);
+    box-shadow: 0 0 0 1px var(--color-field-focus);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-filter-lens {
+    color: var(--color-fg-muted);
+    flex-shrink: 0;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-filter-input input {
+    flex: 1;
+    min-width: 0;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    font-size: 12px;
+    color: var(--color-on-field);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-filter-input button {
+    border: 0;
+    background: transparent;
+    padding: 0 2px;
+    color: var(--color-fg-muted);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-qf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 24px;
+    padding: 0 5px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-on-action-2);
+    font-size: 11px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-qf-btn:hover:not(:disabled) {
+    background: var(--color-action-2-hover);
+    border-color: var(--color-action-2-line);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-qf-btn.on {
+    background: var(--color-accent-soft);
+    border-color: var(--color-action-line);
+    color: var(--color-fg-strong);
+    font-weight: 600;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-qf-btn:disabled {
+    color: var(--color-fg-subtle);
+    opacity: 0.65;
+    cursor: default;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-cols {
+    height: 22px;
+    gap: 6px;
+    background: var(--color-surface-2);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row {
+    display: grid;
+    grid-template-columns: 32px 150px 1fr 108px;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 2px 8px;
+    min-height: 23px;
+    border-radius: 0;
+    border-bottom: 1px solid var(--color-line-soft);
+    line-height: 18px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-row-flags {
+    min-width: 0;
+    height: 16px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-unread-dot {
+    color: var(--color-selection-line);
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.selected .tb-unread-dot {
+    color: var(--color-on-selection);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row .from,
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row .date {
+    font-size: 12px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row .subject {
+    font-size: 12.5px;
+  }
+
+  /* Reading pane: small avatar and flat inline action toolbar */
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-avatar {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-line-soft);
+    border-radius: var(--radius-control);
+    color: var(--color-fg-muted);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-actions {
+    gap: 0;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 22px;
+    padding: 0 4px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    color: var(--color-on-action-2);
+    font-size: 11px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-action:hover {
+    background: var(--color-action-2-hover);
+    border-color: var(--color-action-2-line);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-action-danger {
+    color: var(--color-danger);
+  }
+  /* Coloured action icons, as in Thunderbird (role colours, so they follow the theme) */
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-action.tb-act-reply svg,
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-action.tb-act-replyall svg,
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-action.tb-act-forward svg {
+    color: var(--color-link);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-action.tb-act-archive svg {
+    color: var(--color-accent-strong);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-action.tb-act-spam svg {
+    color: var(--color-star);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-action.tb-act-delete svg {
+    color: var(--color-danger);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-action.tb-act-more svg {
+    color: var(--color-fg-muted);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-menu {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    margin-top: 2px;
+    z-index: 50;
+    min-width: 180px;
+    padding: 3px 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-popup-line);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-menu);
+    text-align: left;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-menu button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 5px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--color-fg);
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-menu button:hover {
+    background: var(--color-row-hover);
+  }
+}

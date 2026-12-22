@@ -64,7 +64,7 @@ function backdrop(e: MouseEvent) {
 async function submit() {
   error.value = ''
   if (!form.name.trim() || !form.email.trim()) {
-    error.value = 'Name and email are required.'
+    error.value = 'Nome ed email sono obbligatori.'
     return
   }
   saving.value = true
@@ -96,12 +96,12 @@ async function remove() {
       class="composer-shell"
       style="width: 540px"
       role="dialog"
-      :aria-label="isEdit() ? 'Edit Contact' : 'New Contact'"
+      :aria-label="isEdit() ? 'Modifica contatto' : 'Nuovo contatto'"
     >
       <!-- Header -->
       <div class="on-header bg-header text-on-header py-2 px-3 flex items-center gap-2 text-[13px] font-semibold">
         <Icon :name="isEdit() ? 'user-pen' : 'user-plus'" :size="14" />
-        <span>{{ isEdit() ? 'Edit Contact' : 'New Contact' }}</span>
+        <span>{{ isEdit() ? 'Modifica contatto' : 'Nuovo contatto' }}</span>
         <button
           type="button"
           class="ml-auto flex-shrink-0 cursor-pointer w-[22px] h-[22px] grid place-items-center bg-transparent border border-header-control-line text-on-header hover:bg-header-hover"
@@ -115,7 +115,7 @@ async function remove() {
       <div class="bg-surface">
         <!-- Name row -->
         <div class="flex items-center border-b border-line px-3">
-          <span class="w-[80px] text-[12px] font-semibold text-fg-muted flex-shrink-0">Name</span>
+          <span class="w-[80px] text-[12px] font-semibold text-fg-muted flex-shrink-0">Nome</span>
           <div class="flex items-center gap-2 flex-1 py-2">
             <div
               class="w-[34px] h-[34px] bg-accent-strong text-on-accent grid place-items-center font-bold text-[13px] flex-shrink-0"
@@ -135,7 +135,7 @@ async function remove() {
             <input
               v-model="form.name"
               type="text"
-              placeholder="Full name (e.g. Helena Vargas)"
+              placeholder="Nome e cognome (es. Mario Rossi)"
               class="flex-1 text-[13px] outline-none placeholder:text-fg-subtle"
               autofocus
             />
@@ -147,33 +147,33 @@ async function remove() {
           <input
             v-model="form.email"
             type="email"
-            placeholder="name@example.com"
+            placeholder="nome@esempio.it"
             class="flex-1 text-[13px] outline-none placeholder:text-fg-subtle"
           />
         </div>
         <!-- Title -->
         <div class="flex items-center border-b border-line px-3 py-2.5">
-          <span class="w-[80px] text-[12px] font-semibold text-fg-muted flex-shrink-0">Title</span>
+          <span class="w-[80px] text-[12px] font-semibold text-fg-muted flex-shrink-0">Ruolo</span>
           <input
             v-model="form.title"
             type="text"
-            placeholder="Role (e.g. Strategic Partnerships)"
+            placeholder="Ruolo (es. Responsabile acquisti)"
             class="flex-1 text-[13px] outline-none placeholder:text-fg-subtle"
           />
         </div>
         <!-- Company -->
         <div class="flex items-center border-b border-line px-3 py-2.5">
-          <span class="w-[80px] text-[12px] font-semibold text-fg-muted flex-shrink-0">Company</span>
+          <span class="w-[80px] text-[12px] font-semibold text-fg-muted flex-shrink-0">Azienda</span>
           <input
             v-model="form.company"
             type="text"
-            placeholder="Organisation (e.g. Strataworks)"
+            placeholder="Azienda (es. Esempio Srl)"
             class="flex-1 text-[13px] outline-none placeholder:text-fg-subtle"
           />
         </div>
         <!-- Phone -->
         <div class="flex items-center border-b border-line px-3 py-2.5">
-          <span class="w-[80px] text-[12px] font-semibold text-fg-muted flex-shrink-0">Phone</span>
+          <span class="w-[80px] text-[12px] font-semibold text-fg-muted flex-shrink-0">Telefono</span>
           <input
             v-model="form.phone"
             type="tel"
@@ -183,11 +183,11 @@ async function remove() {
         </div>
         <!-- Notes -->
         <div class="flex items-start border-b border-line px-3 py-2.5">
-          <span class="w-[80px] text-[12px] font-semibold text-fg-muted flex-shrink-0 pt-0.5">Notes</span>
+          <span class="w-[80px] text-[12px] font-semibold text-fg-muted flex-shrink-0 pt-0.5">Note</span>
           <textarea
             v-model="form.notes"
             rows="4"
-            placeholder="Optional notes…"
+            placeholder="Note (facoltative)…"
             class="flex-1 text-[13px] outline-none placeholder:text-fg-subtle resize-y"
           />
         </div>
@@ -203,21 +203,21 @@ async function remove() {
           :disabled="deleting"
           @click="remove"
         >
-          <Icon name="trash-2" :size="13" /> {{ deleting ? 'Deleting…' : 'Delete' }}
+          <Icon name="trash-2" :size="13" /> {{ deleting ? 'Eliminazione…' : 'Elimina' }}
         </button>
 
         <template v-else>
           <Icon name="info" :size="13" class="text-fg-subtle" />
           <span v-if="error" class="text-[12px] text-danger">{{ error }}</span>
-          <span v-else class="text-[12px] text-fg-muted">Required: name and email</span>
+          <span v-else class="text-[12px] text-fg-muted">Obbligatori: nome ed email</span>
         </template>
 
         <span v-if="isEdit() && error" class="text-[12px] text-danger ml-1">{{ error }}</span>
 
         <div class="ml-auto flex gap-1.5">
-          <button class="tbtn" type="button" @click="mail.closeContactModal()">Cancel</button>
+          <button class="tbtn" type="button" @click="mail.closeContactModal()">Annulla</button>
           <button class="tbtn tbtn-primary" type="button" :disabled="saving" @click="submit">
-            <Icon name="check" :size="13" /> {{ saving ? 'Saving…' : isEdit() ? 'Save changes' : 'Save contact' }}
+            <Icon name="check" :size="13" /> {{ saving ? 'Salvataggio…' : isEdit() ? 'Salva modifiche' : 'Salva contatto' }}
           </button>
         </div>
       </div>

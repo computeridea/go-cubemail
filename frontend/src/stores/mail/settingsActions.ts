@@ -42,9 +42,9 @@ export function useSettingsActions({ auth, toast, identities, settings }: Settin
     try {
       const res = await axios.put(`${API_BASE}/settings`, data)
       settings.value = res.data as UserSettings
-      toast.success('Settings saved.')
+      toast.success('Impostazioni salvate.')
     } catch (e: any) {
-      toast.error(e.response?.data?.error || 'Failed to save settings.')
+      toast.error(e.response?.data?.error || 'Salvataggio impostazioni non riuscito.')
     }
   }
 
@@ -74,9 +74,9 @@ export function useSettingsActions({ auth, toast, identities, settings }: Settin
     try {
       const res = await axios.post(`${API_BASE}/identities`, data)
       identities.value = [...identities.value, res.data as Identity]
-      toast.success('Identity created.')
+      toast.success('Identità creata.')
     } catch (e: any) {
-      toast.error(e.response?.data?.error || 'Failed to create identity.')
+      toast.error(e.response?.data?.error || 'Creazione identità non riuscita.')
       throw e
     }
   }
@@ -86,9 +86,9 @@ export function useSettingsActions({ auth, toast, identities, settings }: Settin
       const res = await axios.put(`${API_BASE}/identities/${id}`, data)
       const updated = res.data as Identity
       identities.value = identities.value.map((i) => (i.id === id ? updated : i))
-      toast.success('Identity updated.')
+      toast.success('Identità aggiornata.')
     } catch (e: any) {
-      toast.error(e.response?.data?.error || 'Failed to update identity.')
+      toast.error(e.response?.data?.error || 'Aggiornamento identità non riuscito.')
       throw e
     }
   }
@@ -97,9 +97,9 @@ export function useSettingsActions({ auth, toast, identities, settings }: Settin
     try {
       await axios.delete(`${API_BASE}/identities/${id}`)
       identities.value = identities.value.filter((i) => i.id !== id)
-      toast.success('Identity deleted.')
+      toast.success('Identità eliminata.')
     } catch (e: any) {
-      toast.error(e.response?.data?.error || 'Failed to delete identity.')
+      toast.error(e.response?.data?.error || 'Eliminazione identità non riuscita.')
     }
   }
 

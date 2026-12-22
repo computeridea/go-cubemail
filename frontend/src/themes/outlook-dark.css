@@ -6,7 +6,7 @@
  * Only role values of the contract in ../styles/contract.css.
  */
 :root[data-theme='outlook-dark'] {
-  --theme-label: 'Outlook (dark)';
+  --theme-label: 'Outlook (scuro)';
   --theme-scheme: dark;
   --theme-order: 30;
 

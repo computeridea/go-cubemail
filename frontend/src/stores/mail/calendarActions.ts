@@ -81,9 +81,9 @@ export function useCalendarActions({
     try {
       const res = await axios.post(`${API_BASE}/events`, data)
       events.value = [...events.value, res.data as CalendarEvent]
-      toast.success('Event created.')
+      toast.success('Evento creato.')
     } catch (e: any) {
-      toast.error(e.response?.data?.error || 'Failed to create event.')
+      toast.error(e.response?.data?.error || 'Creazione evento non riuscita.')
       throw e
     }
   }
@@ -93,9 +93,9 @@ export function useCalendarActions({
       const res = await axios.put(`${API_BASE}/events/${id}`, data)
       const updated = res.data as CalendarEvent
       events.value = events.value.map((e) => (e.id === id ? updated : e))
-      toast.success('Event updated.')
+      toast.success('Evento aggiornato.')
     } catch (e: any) {
-      toast.error(e.response?.data?.error || 'Failed to update event.')
+      toast.error(e.response?.data?.error || 'Aggiornamento evento non riuscito.')
       throw e
     }
   }
@@ -105,9 +105,9 @@ export function useCalendarActions({
       await axios.delete(`${API_BASE}/events/${id}`)
       events.value = events.value.filter((e) => e.id !== id)
       if (selectedEvent.value?.id === id) selectedEvent.value = null
-      toast.success('Event deleted.')
+      toast.success('Evento eliminato.')
     } catch (e: any) {
-      toast.error(e.response?.data?.error || 'Failed to delete event.')
+      toast.error(e.response?.data?.error || 'Eliminazione evento non riuscita.')
     }
   }
 
@@ -119,7 +119,7 @@ export function useCalendarActions({
       const updated = res.data as CalendarEvent
       events.value = events.value.map((e) => (e.id === id ? updated : e))
     } catch (e: any) {
-      toast.error(e.response?.data?.error || 'Failed to move event.')
+      toast.error(e.response?.data?.error || 'Spostamento evento non riuscito.')
     }
   }
 
@@ -128,7 +128,7 @@ export function useCalendarActions({
       const res = await axios.post(`${API_BASE}/calendar`, { name, color })
       calendars.value = [...calendars.value, res.data as Calendar]
     } catch (e: any) {
-      toast.error(e.response?.data?.error || 'Failed to create calendar.')
+      toast.error(e.response?.data?.error || 'Creazione calendario non riuscita.')
     }
   }
 
@@ -138,7 +138,7 @@ export function useCalendarActions({
       const updated = res.data as Calendar
       calendars.value = calendars.value.map((c) => (c.id === id ? updated : c))
     } catch (e: any) {
-      toast.error(e.response?.data?.error || 'Failed to update calendar.')
+      toast.error(e.response?.data?.error || 'Aggiornamento calendario non riuscito.')
     }
   }
 
@@ -148,7 +148,7 @@ export function useCalendarActions({
       calendars.value = calendars.value.filter((c) => c.id !== id)
       await fetchEvents()
     } catch (e: any) {
-      toast.error(e.response?.data?.error || 'Failed to delete calendar.')
+      toast.error(e.response?.data?.error || 'Eliminazione calendario non riuscita.')
     }
   }
 

@@ -9,6 +9,8 @@
 
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import type { Folder } from '../types'
+import { folderLabelIt } from '../utils/helpers'
+import { isThunderbirdTheme } from '../utils/theme'
 import Icon from './Icon.vue'
 
 /** Component properties */
@@ -138,6 +140,25 @@ function act(name: string) {
 
 /** Computes the target Lucide icon name with a default fallback */
 const iconName = computed(() => FOLDER_ICON_MAP[props.folder.id] || 'folder')
+
+/** Folder name shown in the row: Italian system names in the Thunderbird layout, backend label otherwise */
+const displayLabel = computed(() => (isThunderbirdTheme.value ? folderLabelIt(props.folder.label) : props.folder.label))
+
+/** Coloured icon class for the Thunderbird layout (colours are set in thunderbird.css) */
+const TB_ICON_IDS = ['inbox', 'drafts', 'sent', 'trash', 'junk', 'archive', 'starred', 'templates', 'shared']
+const iconClass = computed(() => {
+  if (!isThunderbirdTheme.value) return 'ic'
+  const id = String(props.folder.id || '').toLowerCase()
+  return `ic ${TB_ICON_IDS.includes(id) ? 'tb-ic-' + id : 'tb-ic-folder'}`
+})
+
+/** Message counts split like the backend sends them: "unread/total" or just the total */
+const countParts = computed(() => {
+  const raw = String(props.folder.count ?? '').trim()
+  const m = /^(\d+)\/(\d+)$/.exec(raw)
+  if (m) return { unread: Number(m[1]), total: m[2] }
+  return { unread: 0, total: raw || '0' }
+})
 </script>
 
 <template>
@@ -151,36 +172,39 @@ const iconName = computed(() => FOLDER_ICON_MAP[props.folder.id] || 'folder')
     @dragend="onDragLeave"
     @drop="onDrop"
   >
-    <Icon :name="iconName" :size="14" class="ic" />
-    <span class="lbl">{{ folder.label }}</span>
-    <span class="count">{{ folder.count }}</span>
-    <button class="kebab" type="button" title="Folder options" @click.stop="menu = !menu">
+    <Icon :name="iconName" :size="14" :class="iconClass" />
+    <span class="lbl">{{ displayLabel }}</span>
+    <span class="count" :title="countParts.unread > 0 ? `${countParts.unread} non letti su ${countParts.total}` : `${countParts.total} messaggi`">
+      <template v-if="countParts.unread > 0"><b class="unread">{{ countParts.unread }}</b>/{{ countParts.total }}</template>
+      <template v-else>{{ countParts.total }}</template>
+    </span>
+    <button class="kebab" type="button" title="Opzioni cartella" @click.stop="menu = !menu">
       <Icon name="more-vertical" :size="14" />
     </button>
 
     <div v-if="menu" class="kebab-menu" @click.stop>
       <div class="kmi" @click="act('new')">
-        <span class="ic-wrap"><Icon name="plus" :size="13" /></span><span>New Folder…</span>
+        <span class="ic-wrap"><Icon name="plus" :size="13" /></span><span>Nuova cartella…</span>
       </div>
       <div class="kmi" @click="act('subfolder')">
-        <span class="ic-wrap"><Icon name="folder-plus" :size="13" /></span><span>New Subfolder…</span>
+        <span class="ic-wrap"><Icon name="folder-plus" :size="13" /></span><span>Nuova sottocartella…</span>
       </div>
       <div class="kdiv"></div>
       <div :class="['kmi', { disabled: !folder.custom }]" @click="folder.custom && act('rename')">
-        <span class="ic-wrap"><Icon name="pencil" :size="13" /></span><span>Rename…</span>
+        <span class="ic-wrap"><Icon name="pencil" :size="13" /></span><span>Rinomina…</span>
       </div>
       <div class="kmi" @click="act('read-all')">
-        <span class="ic-wrap"><Icon name="mail-check" :size="13" /></span><span>Mark all as read</span>
+        <span class="ic-wrap"><Icon name="mail-check" :size="13" /></span><span>Segna tutto come letto</span>
       </div>
       <div class="kmi" @click="act('empty')">
-        <span class="ic-wrap"><Icon name="eraser" :size="13" /></span><span>Empty folder</span>
+        <span class="ic-wrap"><Icon name="eraser" :size="13" /></span><span>Svuota cartella</span>
       </div>
       <div class="kdiv"></div>
       <div :class="['kmi', { disabled: !folder.custom }]" @click="folder.custom && act('delete')">
-        <span class="ic-wrap"><Icon name="trash-2" :size="13" /></span><span>Delete folder</span>
+        <span class="ic-wrap"><Icon name="trash-2" :size="13" /></span><span>Elimina cartella</span>
       </div>
       <div class="kmi" @click="act('properties')">
-        <span class="ic-wrap"><Icon name="settings" :size="13" /></span><span>Properties…</span>
+        <span class="ic-wrap"><Icon name="settings" :size="13" /></span><span>Proprietà…</span>
       </div>
     </div>
   </div>

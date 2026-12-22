@@ -236,7 +236,7 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
 </script>
 
 <template>
-  <div class="rte-toolbar" role="toolbar" aria-label="Rich text formatting">
+  <div class="rte-toolbar" role="toolbar" aria-label="Formattazione del testo">
     <!-- Text style -->
     <button
       type="button"
@@ -244,7 +244,7 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
       :class="{ 'rte-active': isActive('bold') }"
       :disabled="disabled"
       @click="toggleBold"
-      title="Bold"
+      title="Grassetto"
     >
       <Icon name="bold" :size="13" />
     </button>
@@ -254,7 +254,7 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
       :class="{ 'rte-active': isActive('italic') }"
       :disabled="disabled"
       @click="toggleItalic"
-      title="Italic"
+      title="Corsivo"
     >
       <Icon name="italic" :size="13" />
     </button>
@@ -264,7 +264,7 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
       :class="{ 'rte-active': isActive('underline') }"
       :disabled="disabled"
       @click="toggleUnderline"
-      title="Underline"
+      title="Sottolineato"
     >
       <Icon name="underline" :size="13" />
     </button>
@@ -274,7 +274,7 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
       :class="{ 'rte-active': isActive('strike') }"
       :disabled="disabled"
       @click="toggleStrike"
-      title="Strikethrough"
+      title="Barrato"
     >
       <Icon name="strikethrough" :size="13" />
     </button>
@@ -286,10 +286,10 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
       class="tbtn"
       :disabled="disabled"
       :value="currentFontFamily"
-      title="Font family"
+      title="Tipo di carattere"
       @change="onFontFamilyChange"
     >
-      <option value="">Font</option>
+      <option value="">Carattere</option>
       <option value="Segoe UI, Helvetica, Arial, sans-serif">Segoe UI</option>
       <option value="Arial, Helvetica, sans-serif">Arial</option>
       <option value="'Times New Roman', Times, serif">Times New Roman</option>
@@ -298,8 +298,8 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
       <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
       <option value="Verdana, Geneva, sans-serif">Verdana</option>
     </select>
-    <select class="tbtn" :disabled="disabled" :value="currentFontSize" title="Font size" @change="onFontSizeChange">
-      <option value="">Size</option>
+    <select class="tbtn" :disabled="disabled" :value="currentFontSize" title="Dimensione carattere" @change="onFontSizeChange">
+      <option value="">Dimensione</option>
       <option value="10px">10</option>
       <option value="12px">12</option>
       <option value="13.5px">13.5</option>
@@ -313,7 +313,7 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
 
     <!-- Colors -->
     <div class="relative">
-      <button type="button" class="tbtn" :disabled="disabled" @click="showColor = !showColor" title="Text color">
+      <button type="button" class="tbtn" :disabled="disabled" @click="showColor = !showColor" title="Colore del testo">
         <Icon name="palette" :size="13" />
       </button>
       <div
@@ -378,7 +378,7 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
         class="tbtn"
         :disabled="disabled"
         @click="showBgColor = !showBgColor"
-        title="Highlight color"
+        title="Colore di evidenziazione"
       >
         <Icon name="highlighter" :size="13" />
       </button>
@@ -433,13 +433,13 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
     <span class="rte-separator" />
 
     <!-- Alignment -->
-    <button type="button" class="tbtn" :disabled="disabled" @click="alignLeft" title="Align left">
+    <button type="button" class="tbtn" :disabled="disabled" @click="alignLeft" title="Allinea a sinistra">
       <Icon name="align-left" :size="13" />
     </button>
-    <button type="button" class="tbtn" :disabled="disabled" @click="alignCenter" title="Align center">
+    <button type="button" class="tbtn" :disabled="disabled" @click="alignCenter" title="Allinea al centro">
       <Icon name="align-center" :size="13" />
     </button>
-    <button type="button" class="tbtn" :disabled="disabled" @click="alignRight" title="Align right">
+    <button type="button" class="tbtn" :disabled="disabled" @click="alignRight" title="Allinea a destra">
       <Icon name="align-right" :size="13" />
     </button>
 
@@ -452,7 +452,7 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
       :class="{ 'rte-active': isActive('bulletList') }"
       :disabled="disabled"
       @click="toggleBullet"
-      title="Bullet list"
+      title="Elenco puntato"
     >
       <Icon name="list" :size="13" />
     </button>
@@ -462,14 +462,14 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
       :class="{ 'rte-active': isActive('orderedList') }"
       :disabled="disabled"
       @click="toggleOrdered"
-      title="Numbered list"
+      title="Elenco numerato"
     >
       <Icon name="list-ordered" :size="13" />
     </button>
-    <button type="button" class="tbtn" :disabled="disabled" @click="outdent" title="Decrease indent">
+    <button type="button" class="tbtn" :disabled="disabled" @click="outdent" title="Riduci rientro">
       <Icon name="outdent" :size="13" />
     </button>
-    <button type="button" class="tbtn" :disabled="disabled" @click="indent" title="Increase indent">
+    <button type="button" class="tbtn" :disabled="disabled" @click="indent" title="Aumenta rientro">
       <Icon name="indent" :size="13" />
     </button>
 
@@ -483,7 +483,7 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
         :class="{ 'rte-active': isActive('link') }"
         :disabled="disabled"
         @click="openLinkDialog"
-        title="Insert or edit link"
+        title="Inserisci o modifica link"
       >
         <Icon name="link" :size="13" />
       </button>
@@ -501,14 +501,14 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
           @keydown.escape.prevent="showLink = false"
         />
         <button class="tbtn" @click="applyLink">OK</button>
-        <button class="tbtn" @click="removeLink">Remove</button>
-        <button class="tbtn" @click="showLink = false">Cancel</button>
+        <button class="tbtn" @click="removeLink">Rimuovi</button>
+        <button class="tbtn" @click="showLink = false">Annulla</button>
       </div>
     </div>
 
     <!-- Image -->
     <div class="relative">
-      <button type="button" class="tbtn" :disabled="disabled" @click="openImageDialog" title="Insert image">
+      <button type="button" class="tbtn" :disabled="disabled" @click="openImageDialog" title="Inserisci immagine">
         <Icon name="image" :size="13" />
       </button>
       <div
@@ -524,28 +524,28 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
           @keydown.enter.prevent="applyImage"
           @keydown.escape.prevent="showImage = false"
         />
-        <button class="tbtn" @click="applyImage">Insert</button>
-        <button class="tbtn" @click="showImage = false">Cancel</button>
+        <button class="tbtn" @click="applyImage">Inserisci</button>
+        <button class="tbtn" @click="showImage = false">Annulla</button>
       </div>
     </div>
 
     <!-- Table -->
     <div class="relative">
-      <button type="button" class="tbtn" :disabled="disabled" @click="showTable = !showTable" title="Insert table">
+      <button type="button" class="tbtn" :disabled="disabled" @click="showTable = !showTable" title="Inserisci tabella">
         <Icon name="table" :size="13" />
       </button>
       <div
         v-if="showTable"
         class="absolute z-50 mt-1 bg-surface border border-line p-2 sh-menu rounded-surface text-[12px]"
       >
-        <button class="tbtn w-full" @click="insertTable">Insert 3×3 table</button>
+        <button class="tbtn w-full" @click="insertTable">Inserisci tabella 3×3</button>
         <!-- Future: row/col inputs -->
       </div>
     </div>
 
     <!-- Emoji -->
     <div class="relative">
-      <button type="button" class="tbtn" :disabled="disabled" @click="showEmoji = !showEmoji" title="Insert emoji">
+      <button type="button" class="tbtn" :disabled="disabled" @click="showEmoji = !showEmoji" title="Inserisci emoji">
         <Icon name="smile" :size="13" />
       </button>
       <div
@@ -562,18 +562,18 @@ const disabled = computed(() => !ed.value || !ed.value.isEditable)
     <span class="rte-separator" />
 
     <!-- Remove format -->
-    <button type="button" class="tbtn" :disabled="disabled" @click="clearFormat" title="Clear formatting">
+    <button type="button" class="tbtn" :disabled="disabled" @click="clearFormat" title="Rimuovi formattazione">
       <Icon name="remove-formatting" :size="13" />
     </button>
 
     <!-- Source view (handled by parent for now) -->
-    <button type="button" class="tbtn" :disabled="disabled" @click="$emit('toggle-source')" title="Toggle HTML source">
+    <button type="button" class="tbtn" :disabled="disabled" @click="$emit('toggle-source')" title="Mostra/nascondi sorgente HTML">
       <Icon name="code" :size="13" />
     </button>
 
     <!-- Word count (read-only display) -->
-    <span class="ml-auto text-[10.5px] text-fg-subtle px-2 tabular-nums" title="Word count">
-      {{ wordCount }} words
+    <span class="ml-auto text-[10.5px] text-fg-subtle px-2 tabular-nums" title="Conteggio parole">
+      {{ wordCount }} parole
     </span>
   </div>
 </template>

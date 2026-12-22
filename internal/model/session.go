@@ -11,6 +11,8 @@ type Session struct {
 	Username    string    `gorm:"type:varchar(255)"`
 	EncPassword string    `gorm:"type:text"`
 	LastUsed    time.Time
+	// Remember marks a session that stays valid for the long "stay signed in" period.
+	Remember    bool
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 }

@@ -5,6 +5,7 @@ package smtp
 
 import (
 	"bytes"
+	"crypto/tls"
 	"encoding/base64"
 	"fmt"
 	netmail "net/mail"
@@ -218,6 +219,9 @@ func Send(cfg Config, user, pass string, msg *Message) ([]byte, error) {
 		opts = append(opts, mail.WithTLSPolicy(mail.TLSMandatory))
 	} else {
 		opts = append(opts, mail.WithTLSPolicy(mail.TLSOpportunistic))
+	}
+	if tlsInsecure() {
+		opts = append(opts, mail.WithTLSConfig(&tls.Config{InsecureSkipVerify: true}))
 	}
 
 	client, err := mail.NewClient(cfg.Host, opts...)

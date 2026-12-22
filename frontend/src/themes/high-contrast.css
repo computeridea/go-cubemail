@@ -8,7 +8,7 @@
  * Only role values of the contract in ../styles/contract.css.
  */
 :root[data-theme='high-contrast'] {
-  --theme-label: 'High contrast (dark)';
+  --theme-label: 'Alto contrasto (scuro)';
   --theme-scheme: dark;
   --theme-order: 90;
 

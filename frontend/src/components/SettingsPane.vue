@@ -17,12 +17,12 @@ const notificationPermission = ref(typeof Notification !== 'undefined' ? Notific
 
 const notificationStatusText = computed(() => {
   if (typeof Notification === 'undefined') {
-    return 'Notifications are not supported by this browser.'
+    return 'Le notifiche non sono supportate da questo browser.'
   }
   const perm = notificationPermission.value
-  if (perm === 'granted') return 'Notifications are enabled.'
-  if (perm === 'denied') return 'Notifications are blocked by your browser settings.'
-  return 'Enable notifications to receive real-time new mail alerts.'
+  if (perm === 'granted') return 'Notifiche attive.'
+  if (perm === 'denied') return 'Notifiche bloccate dalle impostazioni del browser.'
+  return 'Attiva le notifiche per ricevere avvisi in tempo reale sui nuovi messaggi.'
 })
 
 const showNotificationButton = computed(() => {
@@ -143,10 +143,10 @@ const TIMEZONES = [
 ]
 
 const DATE_FORMATS = [
-  { value: '02/01/2006 15:04', label: 'DD/MM/YYYY HH:MM (e.g. 30/05/2026 14:30)' },
-  { value: '01/02/2006 15:04', label: 'MM/DD/YYYY HH:MM (e.g. 05/30/2026 14:30)' },
-  { value: '2006-01-02 15:04', label: 'YYYY-MM-DD HH:MM (e.g. 2026-05-30 14:30)' },
-  { value: '02 Jan 2006 15:04', label: 'DD Mon YYYY HH:MM (e.g. 30 May 2026 14:30)' },
+  { value: '02/01/2006 15:04', label: 'GG/MM/AAAA HH:MM (es. 30/05/2026 14:30)' },
+  { value: '01/02/2006 15:04', label: 'MM/GG/AAAA HH:MM (es. 05/30/2026 14:30)' },
+  { value: '2006-01-02 15:04', label: 'AAAA-MM-GG HH:MM (es. 2026-05-30 14:30)' },
+  { value: '02 Jan 2006 15:04', label: 'GG Mon AAAA HH:MM (es. 30 May 2026 14:30)' },
 ]
 
 // ── Appearance ─────────────────────────────────────────────────────────────
@@ -160,7 +160,7 @@ const savingTheme = ref(false)
 const themeOptions = computed(() => {
   const fallback = auth.themes.find((t) => t.id === auth.defaultTheme)
   return [
-    { id: '', label: `Use the server default${fallback ? ` (${fallback.label})` : ''}`, scheme: '' },
+    { id: '', label: `Usa il predefinito del server${fallback ? ` (${fallback.label})` : ''}`, scheme: '' },
     ...auth.themes,
   ]
 })
@@ -175,7 +175,7 @@ async function chooseTheme(id: string) {
   if (!saved) {
     auth.setTheme(previous)
     pickedTheme.value = savedTheme.value
-    toast.error('Could not save the theme. The previous one was restored.')
+    toast.error('Impossibile salvare il tema. È stato ripristinato il precedente.')
   }
   savingTheme.value = false
 }
@@ -194,25 +194,25 @@ async function savePrefs() {
   <div class="bg-surface flex flex-col overflow-hidden" style="grid-column: 2/4">
     <!-- Header -->
     <div class="strip h-10 px-4 bg-surface-2 border-b border-line flex items-center gap-4 flex-shrink-0">
-      <span class="font-semibold text-fg text-[13px]">Settings</span>
+      <span class="font-semibold text-fg text-[13px]">Impostazioni</span>
       <div class="flex gap-1 ml-4">
         <button
           :class="['tbtn text-[12px]', activeTab === 'identities' ? 'tbtn-primary' : '']"
           @click="activeTab = 'identities'"
         >
-          Identities
+          Identità
         </button>
         <button
           :class="['tbtn text-[12px]', activeTab === 'preferences' ? 'tbtn-primary' : '']"
           @click="activeTab = 'preferences'"
         >
-          Preferences
+          Preferenze
         </button>
         <button
           :class="['tbtn text-[12px]', activeTab === 'appearance' ? 'tbtn-primary' : '']"
           @click="activeTab = 'appearance'"
         >
-          Appearance
+          Aspetto
         </button>
       </div>
     </div>
@@ -222,17 +222,17 @@ async function savePrefs() {
       <div class="max-w-2xl">
         <div class="flex items-center justify-between mb-4">
           <p class="text-[13px] text-fg-muted">
-            Identities define your "From:" name and email address when composing messages.
+            Le identità definiscono nome ed email del mittente quando scrivi i messaggi.
           </p>
           <button class="tbtn tbtn-primary text-[12px]" @click="openNewIdentity()">
-            <Icon name="plus" :size="12" class="mr-1" /> Add Identity
+            <Icon name="plus" :size="12" class="mr-1" /> Aggiungi identità
           </button>
         </div>
 
         <!-- Identity list -->
         <div class="border border-line rounded-surface overflow-hidden">
           <div v-if="mail.identities.length === 0" class="px-4 py-6 text-center text-[13px] text-fg-muted italic">
-            No identities yet. Add one to customise your "From:" name.
+            Nessuna identità. Aggiungine una per personalizzare il mittente.
           </div>
           <div
             v-for="id in mail.identities"
@@ -242,7 +242,7 @@ async function savePrefs() {
             <!-- Default star -->
             <button
               class="flex-shrink-0"
-              :title="id.is_default ? 'Default identity' : 'Set as default'"
+              :title="id.is_default ? 'Identità predefinita' : 'Imposta come predefinita'"
               @click="id.id && mail.setDefaultIdentity(id.id)"
             >
               <Icon
@@ -259,7 +259,7 @@ async function savePrefs() {
                 <span v-if="id.display_name" class="text-fg-muted font-normal ml-1">&lt;{{ id.email }}&gt;</span>
               </div>
               <div v-if="id.reply_to" class="text-[11px] text-fg-muted truncate">Reply-To: {{ id.reply_to }}</div>
-              <div v-if="id.is_default" class="text-[11px] text-accent font-semibold mt-0.5">Default</div>
+              <div v-if="id.is_default" class="text-[11px] text-accent font-semibold mt-0.5">Predefinita</div>
             </div>
 
             <!-- Actions -->
@@ -285,7 +285,7 @@ async function savePrefs() {
       <div class="max-w-lg space-y-5">
         <!-- Rows per page -->
         <div>
-          <label class="block text-[12px] font-semibold text-fg mb-1">Messages per page</label>
+          <label class="block text-[12px] font-semibold text-fg mb-1">Messaggi per pagina</label>
           <select
             v-model.number="prefs.rows_per_page"
             class="border border-line rounded-surface px-2.5 py-1.5 text-[13px] w-full"
@@ -299,7 +299,7 @@ async function savePrefs() {
 
         <!-- Timezone -->
         <div>
-          <label class="block text-[12px] font-semibold text-fg mb-1">Timezone</label>
+          <label class="block text-[12px] font-semibold text-fg mb-1">Fuso orario</label>
           <select v-model="prefs.timezone" class="border border-line rounded-surface px-2.5 py-1.5 text-[13px] w-full">
             <option v-for="tz in TIMEZONES" :key="tz" :value="tz">{{ tz }}</option>
           </select>
@@ -307,7 +307,7 @@ async function savePrefs() {
 
         <!-- Date format -->
         <div>
-          <label class="block text-[12px] font-semibold text-fg mb-1">Date format</label>
+          <label class="block text-[12px] font-semibold text-fg mb-1">Formato data</label>
           <select
             v-model="prefs.date_format"
             class="border border-line rounded-surface px-2.5 py-1.5 text-[13px] w-full"
@@ -319,18 +319,18 @@ async function savePrefs() {
         <!-- Compose HTML -->
         <label class="flex items-center gap-2 cursor-pointer text-[13px]">
           <input type="checkbox" v-model="prefs.compose_html" class="checkbox" />
-          Compose messages in HTML (rich text)
+          Scrivi i messaggi in HTML (testo formattato)
         </label>
 
         <!-- Signature position -->
         <div>
-          <label class="block text-[12px] font-semibold text-fg mb-1">Signature position</label>
+          <label class="block text-[12px] font-semibold text-fg mb-1">Posizione della firma</label>
           <div class="flex gap-3">
             <label class="flex items-center gap-1.5 text-[13px] cursor-pointer">
-              <input type="radio" v-model="prefs.signature_pos" value="below" /> Below reply text
+              <input type="radio" v-model="prefs.signature_pos" value="below" /> Sotto il testo citato
             </label>
             <label class="flex items-center gap-1.5 text-[13px] cursor-pointer">
-              <input type="radio" v-model="prefs.signature_pos" value="above" /> Above reply text
+              <input type="radio" v-model="prefs.signature_pos" value="above" /> Sopra il testo citato
             </label>
           </div>
         </div>
@@ -339,22 +339,22 @@ async function savePrefs() {
         <div class="border border-line rounded-surface p-4 space-y-3">
           <label class="flex items-center gap-2 cursor-pointer text-[13px] font-semibold">
             <input type="checkbox" v-model="prefs.oof_enabled" class="checkbox" />
-            Out of Office auto-reply
+            Risposta automatica di assenza
           </label>
           <div v-if="prefs.oof_enabled">
-            <label class="block text-[12px] text-fg-muted mb-1">Auto-reply message</label>
+            <label class="block text-[12px] text-fg-muted mb-1">Messaggio di risposta automatica</label>
             <textarea
               v-model="prefs.oof_message"
               rows="3"
               class="w-full border border-line rounded-control px-2.5 py-1.5 text-[13px] resize-none"
-              placeholder="I'm currently out of office…"
+              placeholder="Sono fuori ufficio fino al…"
             />
           </div>
         </div>
 
         <!-- Notifications -->
         <div class="border border-line rounded-surface p-4 space-y-3">
-          <label class="block text-[12px] font-semibold text-fg">Desktop & Push Notifications</label>
+          <label class="block text-[12px] font-semibold text-fg">Notifiche desktop e push</label>
           <div class="flex items-center justify-between">
             <span class="text-[13px] text-fg-muted">
               {{ notificationStatusText }}
@@ -365,7 +365,7 @@ async function savePrefs() {
               type="button"
               @click="requestNotificationPermission"
             >
-              Enable Notifications
+              Attiva notifiche
             </button>
           </div>
         </div>
@@ -374,7 +374,7 @@ async function savePrefs() {
         <div class="pt-2">
           <button class="tbtn tbtn-primary" :disabled="savingPrefs" @click="savePrefs">
             <Icon v-if="savingPrefs" name="loader-circle" :size="13" class="animate-spin mr-1" />
-            Save Preferences
+            Salva preferenze
           </button>
         </div>
       </div>
@@ -384,12 +384,12 @@ async function savePrefs() {
     <div v-else class="flex-1 overflow-y-auto p-5">
       <div class="max-w-2xl">
         <p class="text-[13px] text-fg-muted mb-4">
-          Choose how the webmail looks. The theme is applied at once and saved to your account, so it follows you to
-          other browsers.
+          Scegli l'aspetto della webmail. Il tema si applica subito e viene salvato nel tuo account, così ti segue
+          sugli altri browser.
         </p>
         <fieldset
           role="radiogroup"
-          aria-label="Theme"
+          aria-label="Tema"
           :disabled="savingTheme"
           class="border border-line rounded-surface overflow-hidden m-0 p-0 min-w-0"
         >
@@ -407,7 +407,7 @@ async function savePrefs() {
             <span
               v-if="opt.scheme"
               class="text-[10.5px] font-normal uppercase tracking-wider text-fg-muted border border-line rounded-control px-1.5 py-0.5"
-              >{{ opt.scheme }}</span
+              >{{ opt.scheme === 'dark' ? 'scuro' : 'chiaro' }}</span
             >
           </label>
         </fieldset>
@@ -425,7 +425,7 @@ async function savePrefs() {
     <div class="relative bg-surface rounded-surface sh-dialog w-full max-w-md mx-4 z-10">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-line">
         <span class="font-semibold text-fg text-[13px]">
-          {{ editingId ? 'Edit Identity' : 'New Identity' }}
+          {{ editingId ? 'Modifica identità' : 'Nuova identità' }}
         </span>
         <button class="tbtn p-1" @click="identityOpen = false">
           <Icon name="x" :size="14" />
@@ -433,55 +433,55 @@ async function savePrefs() {
       </div>
       <div class="px-5 py-4 space-y-3">
         <div>
-          <label class="block text-[12px] text-fg-muted mb-1">Display name</label>
+          <label class="block text-[12px] text-fg-muted mb-1">Nome visualizzato</label>
           <input
             v-model="identityForm.display_name"
             class="w-full border border-line rounded-control px-2.5 py-1.5 text-[13px]"
-            placeholder="Your Name"
+            placeholder="Il tuo nome"
             autofocus
           />
         </div>
 
         <div>
-          <label class="block text-[12px] text-fg-muted mb-1">Email address *</label>
+          <label class="block text-[12px] text-fg-muted mb-1">Indirizzo email *</label>
           <input
             v-model="identityForm.email"
             type="email"
             class="w-full border border-line rounded-control px-2.5 py-1.5 text-[13px]"
-            placeholder="you@example.com"
+            placeholder="tua@esempio.it"
           />
         </div>
 
         <div>
-          <label class="block text-[12px] text-fg-muted mb-1">Reply-To (optional)</label>
+          <label class="block text-[12px] text-fg-muted mb-1">Reply-To (facoltativo)</label>
           <input
             v-model="identityForm.reply_to"
             type="email"
             class="w-full border border-line rounded-control px-2.5 py-1.5 text-[13px]"
-            placeholder="replies@example.com"
+            placeholder="risposte@esempio.it"
           />
         </div>
 
         <div>
-          <label class="block text-[12px] text-fg-muted mb-1">Signature</label>
+          <label class="block text-[12px] text-fg-muted mb-1">Firma</label>
           <textarea
             v-model="identityForm.signature"
             rows="4"
             class="w-full border border-line rounded-control px-2.5 py-1.5 text-[13px] resize-none"
-            placeholder="-- &#10;Your signature"
+            placeholder="-- &#10;La tua firma"
           />
         </div>
 
         <label class="flex items-center gap-2 text-[13px] cursor-pointer">
           <input type="checkbox" v-model="identityForm.is_default" class="checkbox" />
-          Set as default identity
+          Imposta come identità predefinita
         </label>
       </div>
       <div class="flex justify-end gap-2 px-5 py-3 border-t border-line">
-        <button class="tbtn" @click="identityOpen = false">Cancel</button>
+        <button class="tbtn" @click="identityOpen = false">Annulla</button>
         <button class="tbtn tbtn-primary" :disabled="savingId || !identityForm.email.trim()" @click="saveIdentity">
           <Icon v-if="savingId" name="loader-circle" :size="13" class="animate-spin mr-1" />
-          {{ editingId ? 'Save' : 'Create' }}
+          {{ editingId ? 'Salva' : 'Crea' }}
         </button>
       </div>
     </div>

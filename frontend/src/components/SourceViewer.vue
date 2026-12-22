@@ -16,7 +16,7 @@ const mail = useMailStore()
 const sizeLabel = computed(() => {
   const n = mail.sourceMail?.size || mail.sourceRaw.length
   if (!n) return ''
-  return n >= 1_048_576 ? (n / 1_048_576).toFixed(2) + ' MB' : n.toLocaleString() + ' bytes'
+  return n >= 1_048_576 ? (n / 1_048_576).toFixed(2) + ' MB' : n.toLocaleString() + ' byte'
 })
 
 /** Copies the raw MIME message source content directly into the clipboard */
@@ -47,11 +47,11 @@ function download() {
 
 <template>
   <div class="modal-wrap" @click="backdrop">
-    <div class="composer-shell" style="width: 820px" role="dialog" aria-label="View Source">
+    <div class="composer-shell" style="width: 820px" role="dialog" aria-label="Visualizza sorgente">
       <!-- Header -->
       <div class="on-header bg-header text-on-header py-2 px-3 flex items-center gap-2 text-[13px] font-semibold">
         <Icon name="code-2" :size="14" />
-        <span class="truncate">View Source — {{ mail.sourceMail?.subject }}</span>
+        <span class="truncate">Visualizza sorgente — {{ mail.sourceMail?.subject }}</span>
         <button
           type="button"
           class="ml-auto flex-shrink-0 cursor-pointer w-[22px] h-[22px] grid place-items-center bg-transparent border border-header-control-line text-on-header hover:bg-header-hover"
@@ -79,7 +79,7 @@ function download() {
           >
             <path d="M21 12a9 9 0 1 1-6.219-8.56" />
           </svg>
-          <span class="text-on-code-muted text-[12px]">Loading source…</span>
+          <span class="text-on-code-muted text-[12px]">Caricamento sorgente…</span>
         </div>
         <template v-else>{{ mail.sourceRaw }}</template>
       </div>
@@ -87,14 +87,14 @@ function download() {
       <!-- Footer -->
       <div class="py-2 px-2.5 bg-surface-2 border-t border-line flex items-center gap-1.5">
         <span class="text-[12px] text-fg-muted px-1.5"
-          >{{ sizeLabel ? sizeLabel + ' · ' : '' }}Raw RFC 822 source · read-only</span
+          >{{ sizeLabel ? sizeLabel + ' · ' : '' }}Sorgente RFC 822 · sola lettura</span
         >
         <div class="ml-auto flex gap-1.5">
           <button class="tbtn" type="button" @click="download" :disabled="!mail.sourceRaw">
-            <Icon name="download" :size="13" /> Download .eml
+            <Icon name="download" :size="13" /> Scarica .eml
           </button>
-          <button class="tbtn" type="button" @click="copy"><Icon name="copy" :size="13" /> Copy</button>
-          <button class="tbtn tbtn-primary" type="button" @click="mail.closeSource()">Close</button>
+          <button class="tbtn" type="button" @click="copy"><Icon name="copy" :size="13" /> Copia</button>
+          <button class="tbtn tbtn-primary" type="button" @click="mail.closeSource()">Chiudi</button>
         </div>
       </div>
     </div>

@@ -7,7 +7,7 @@
  * Only role values of the contract in ../styles/contract.css.
  */
 :root[data-theme='thunderbird-dark'] {
-  --theme-label: 'Thunderbird (dark)';
+  --theme-label: 'Thunderbird (scuro)';
   --theme-scheme: dark;
   --theme-order: 130;
 

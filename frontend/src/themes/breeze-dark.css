@@ -6,7 +6,7 @@
  * Only role values of the contract in ../styles/contract.css.
  */
 :root[data-theme='breeze-dark'] {
-  --theme-label: 'Breeze (dark)';
+  --theme-label: 'Breeze (scuro)';
   --theme-scheme: dark;
   --theme-order: 70;
 

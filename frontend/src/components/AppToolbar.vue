@@ -68,21 +68,21 @@ onUnmounted(() => document.removeEventListener('click', onDocClick))
 <template>
   <div class="strip h-9 bg-surface-2 border-b border-line flex items-center px-2 gap-1 flex-shrink-0">
     <button class="tbtn tbtn-primary" type="button" @click="mail.compose()">
-      <Icon name="pencil-line" :size="14" /> New Message
+      <Icon name="pencil-line" :size="14" /> Nuovo messaggio
     </button>
 
     <div class="w-px h-[18px] bg-line mx-1"></div>
     <button class="tbtn" type="button" :disabled="notMail" @click="refresh()">
-      <Icon name="refresh-cw" :size="14" /> Refresh
+      <Icon name="refresh-cw" :size="14" /> Aggiorna
     </button>
     <button class="tbtn" type="button" :disabled="notMail || !mail.selected" @click="mail.reply()">
-      <Icon name="reply" :size="14" /> Reply
+      <Icon name="reply" :size="14" /> Rispondi
     </button>
     <button class="tbtn" type="button" :disabled="notMail || !mail.selected" @click="mail.reply()">
-      <Icon name="reply-all" :size="14" /> Reply All
+      <Icon name="reply-all" :size="14" /> Rispondi a tutti
     </button>
     <button class="tbtn" type="button" :disabled="notMail || !mail.selected" @click="mail.forward()">
-      <Icon name="forward" :size="14" /> Forward
+      <Icon name="forward" :size="14" /> Inoltra
     </button>
     <div class="w-px h-[18px] bg-line mx-1"></div>
     <button
@@ -91,7 +91,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick))
       :disabled="notMail || (!mail.selected && !mail.selectedIds.size)"
       @click="mail.deleteMail()"
     >
-      <Icon name="trash-2" :size="14" /> Delete
+      <Icon name="trash-2" :size="14" /> Elimina
     </button>
     <button
       class="tbtn"
@@ -99,7 +99,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick))
       :disabled="notMail || (!mail.selected && !mail.selectedIds.size)"
       @click="mail.toggleRead()"
     >
-      <Icon name="circle-dot" :size="14" /> Mark read/unread
+      <Icon name="circle-dot" :size="14" /> Segna letto/non letto
     </button>
     <div class="w-px h-[18px] bg-line mx-1"></div>
 
@@ -111,7 +111,7 @@ onUnmounted(() => document.removeEventListener('click', onDocClick))
         :disabled="notMail || (!mail.selected && !mail.selectedIds.size)"
         @click.stop="toggleMove()"
       >
-        <Icon name="folder-input" :size="14" /> Move to…
+        <Icon name="folder-input" :size="14" /> Sposta in…
         <Icon name="chevron-down" :size="12" class="ml-0.5" />
       </button>
       <div
@@ -127,13 +127,13 @@ onUnmounted(() => document.removeEventListener('click', onDocClick))
           <Icon name="folder" :size="13" />
           {{ f.label }}
         </button>
-        <div v-if="!moveFolders.length" class="px-3 py-1.5 text-[12px] text-fg-muted">No folders</div>
+        <div v-if="!moveFolders.length" class="px-3 py-1.5 text-[12px] text-fg-muted">Nessuna cartella</div>
       </div>
     </div>
 
     <div class="flex-1"></div>
     <span class="text-[12px] text-fg-muted px-1.5">
-      {{ mail.visibleMails.length }} items · {{ mail.counts.inboxUnread }} unread
+      {{ mail.visibleMails.length }} messaggi · {{ mail.counts.inboxUnread }} non letti
     </span>
   </div>
 </template>

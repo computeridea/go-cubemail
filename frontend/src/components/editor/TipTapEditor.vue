@@ -123,7 +123,7 @@ defineExpose({
     <!-- Rich contenteditable area -->
     <div v-if="!showSource" class="rte-content" :style="contentStyle">
       <EditorContent v-if="editor" :editor="editor" :style="{ minHeight: contentStyle.minHeight }" />
-      <div v-else class="rte-note p-3 text-sm">Loading editor…</div>
+      <div v-else class="rte-note p-3 text-sm">Caricamento editor…</div>
     </div>
 
     <!-- Raw HTML source view (syncs with rich editor) -->
@@ -132,10 +132,10 @@ defineExpose({
         v-model="sourceHtml"
         class="w-full h-full font-mono text-[12.5px] border-0 outline-none resize-y"
         style="min-height: inherit; font-family: var(--font-mono)"
-        placeholder="Raw HTML..."
+        placeholder="HTML grezzo..."
       />
       <div class="rte-note text-[10px] pt-1">
-        Editing raw HTML. Use with caution — invalid markup may be sanitized on send.
+        Stai modificando l'HTML grezzo. Fai attenzione: il codice non valido può essere ripulito all'invio.
       </div>
     </div>
   </div>

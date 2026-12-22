@@ -10,6 +10,7 @@ import { onMounted, onBeforeUnmount, watch } from 'vue'
 import { useAuthStore } from './stores/auth'
 import { useMailStore } from './stores/mail'
 import { startNewMailPolling, stopNewMailPolling } from './utils/sse'
+import { isThunderbirdTheme } from './utils/theme'
 import { initWebPush, stopWebPush } from './utils/webpush'
 import LoginView from './components/LoginView.vue'
 import AppBar from './components/AppBar.vue'
@@ -97,23 +98,31 @@ onBeforeUnmount(() => {
   <!-- Loading screen -->
   <div v-else-if="mail.loading" class="flex flex-col h-full items-center justify-center bg-page gap-3">
     <SpinnerIcon />
-    <span class="text-sm text-fg-muted">Loading mailbox…</span>
+    <span class="text-sm text-fg-muted">Caricamento casella di posta…</span>
   </div>
 
   <!-- Main app -->
   <div v-else class="flex flex-col h-full">
     <AppBar />
-    <AppToolbar />
+    <AppToolbar v-if="!isThunderbirdTheme" />
 
-    <!-- 3-column layout -->
-    <div class="grid flex-1 bg-page min-h-0" style="grid-template-columns: 220px 380px 1fr">
+    <!-- Thunderbird mail view: folders on the left, message list above the reading pane -->
+    <div
+      class="grid flex-1 bg-page min-h-0"
+      :style="{
+        gridTemplateColumns:
+          isThunderbirdTheme && mail.view === 'mail' ? '230px 1fr' : isThunderbirdTheme ? '230px 600px 1fr' : '220px 380px 1fr',
+        gridTemplateRows: isThunderbirdTheme && mail.view === 'mail' ? 'minmax(0, 45%) minmax(0, 1fr)' : undefined,
+      }"
+    >
       <AppSidebar
         v-if="mail.view === 'mail' || mail.view === 'contacts' || mail.view === 'calendar' || mail.view === 'settings'"
+        :style="isThunderbirdTheme && mail.view === 'mail' ? { gridColumn: '1', gridRow: '1 / 3' } : undefined"
       />
 
       <template v-if="mail.view === 'mail'">
-        <MailList />
-        <ReadingPane />
+        <MailList :style="isThunderbirdTheme ? { gridColumn: '2', gridRow: '1' } : undefined" />
+        <ReadingPane :style="isThunderbirdTheme ? { gridColumn: '2', gridRow: '2' } : undefined" />
       </template>
       <ContactsPane v-else-if="mail.view === 'contacts'" style="grid-column: 2/4" />
       <template v-else-if="mail.view === 'calendar'">

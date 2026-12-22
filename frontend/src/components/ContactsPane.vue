@@ -51,18 +51,18 @@ function exportContacts() {
   <div class="bg-surface overflow-auto flex flex-col scroll-y">
     <!-- Header -->
     <div class="strip h-10 px-3 bg-surface-2 border-b border-line flex items-center gap-3 flex-shrink-0">
-      <h2 class="m-0 text-[15px] text-heading font-bold">Contacts</h2>
-      <span class="text-[12px] text-fg-muted">{{ mail.contacts.length }} entries · sorted by name</span>
+      <h2 class="m-0 text-[15px] text-heading font-bold">Contatti</h2>
+      <span class="text-[12px] text-fg-muted">{{ mail.contacts.length }} voci · ordinate per nome</span>
       <div class="ml-auto flex gap-1.5">
         <button class="tbtn tbtn-primary" type="button" @click="mail.openContactModal()">
-          <Icon name="user-plus" :size="13" /> New contact
+          <Icon name="user-plus" :size="13" /> Nuovo contatto
         </button>
         <button class="tbtn" type="button" :disabled="importing" @click="openImport">
           <Icon :name="importing ? 'loader-2' : 'upload'" :size="13" :class="{ 'animate-spin': importing }" />
-          {{ importing ? 'Importing…' : 'Import' }}
+          {{ importing ? 'Importazione…' : 'Importa' }}
         </button>
         <button class="tbtn" type="button" :disabled="!mail.contacts.length" @click="exportContacts">
-          <Icon name="download" :size="13" /> Export
+          <Icon name="download" :size="13" /> Esporta
         </button>
         <input ref="fileInputRef" type="file" accept=".csv,.vcf,.vcard" class="hidden" @change="onFileSelected" />
       </div>
@@ -82,7 +82,7 @@ function exportContacts() {
         <button
           class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 w-[24px] h-[24px] grid place-items-center text-fg-muted hover:text-link-hover hover:bg-accent-soft transition-opacity"
           type="button"
-          title="Edit contact"
+          title="Modifica contatto"
           @click="mail.openEditContact(c)"
         >
           <Icon name="pencil" :size="13" />

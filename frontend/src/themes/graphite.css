@@ -7,7 +7,7 @@
  * Only role values of the contract in ../styles/contract.css.
  */
 :root[data-theme='graphite'] {
-  --theme-label: 'Graphite (dark)';
+  --theme-label: 'Graphite (scuro)';
   --theme-scheme: dark;
   --theme-order: 80;
 

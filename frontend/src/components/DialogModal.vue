@@ -117,7 +117,7 @@ function onInputKey(e: KeyboardEvent) {
 
         <!-- Buttons -->
         <div class="dlg-footer">
-          <button v-if="!isAlert" class="dlg-btn dlg-btn--cancel" @click="onCancel">Cancel</button>
+          <button v-if="!isAlert" class="dlg-btn dlg-btn--cancel" @click="onCancel">Annulla</button>
           <button ref="okRef" class="dlg-btn dlg-btn--ok" @click="onOk">OK</button>
         </div>
       </div>

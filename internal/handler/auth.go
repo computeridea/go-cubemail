@@ -13,6 +13,9 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
+// rememberCookieMaxAge is the cookie lifetime for a "stay signed in" login (30 days).
+const rememberCookieMaxAge = 30 * 24 * 60 * 60
+
 // AuthHandler handles user authentication: login, logout, session introspection, and IMAP quota.
 type AuthHandler struct {
 	cfg *config.Config
@@ -36,13 +39,23 @@ func (h *AuthHandler) DoLogin(c *echo.Context) error {
 	imapHost := c.FormValue("imap_host")
 	username := strings.TrimSpace(c.FormValue("username"))
 	password := c.FormValue("password")
+	remember := c.FormValue("remember") == "1" || strings.EqualFold(c.FormValue("remember"), "true")
+	// redirect=1: browser login from a native form. The response is a redirect, so Chrome sees
+	// the navigation after the login form and can offer to save the password.
+	redirectMode := c.FormValue("redirect") == "1"
+	loginFailed := func(status int, msg string) error {
+		if redirectMode {
+			return c.Redirect(http.StatusSeeOther, "/?login_error=1")
+		}
+		return c.JSON(status, map[string]string{"error": msg})
+	}
 
 	// Input validation: reject obviously bad inputs early
 	if username == "" || password == "" {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Username and password are required."})
+		return loginFailed(http.StatusBadRequest, "Servono nome utente e password.")
 	}
 	if len(username) > 254 || len(password) > 512 {
-		return c.JSON(http.StatusBadRequest, map[string]string{"error": "Input too long."})
+		return loginFailed(http.StatusBadRequest, "Dati troppo lunghi.")
 	}
 
 	if imapHost == "" {
@@ -60,7 +73,7 @@ func (h *AuthHandler) DoLogin(c *echo.Context) error {
 	)
 	if err != nil {
 		c.Logger().Error("IMAP Login failed", "user", username, "host", imapHost, "port", h.cfg.IMAP.Port, "error", err)
-		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "Invalid credentials or server unreachable."})
+		return loginFailed(http.StatusUnauthorized, "Credenziali non valide o server non raggiungibile.")
 	}
 	conn.EnsureSystemFolders()
 	conn.Close()
@@ -70,21 +83,29 @@ func (h *AuthHandler) DoLogin(c *echo.Context) error {
 		IMAPHost: imapHost,
 		IMAPPort: h.cfg.IMAP.Port,
 		Username: username,
+		Remember: remember,
 	}
 	if err := s.SetPassword(password, h.cfg.Server.SecretKey); err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "Session error."})
+		return loginFailed(http.StatusInternalServerError, "Errore di sessione.")
 	}
 	session.Set(sessID, s)
 
+	maxAge := h.cfg.Session.MaxAge
+	if remember && maxAge < rememberCookieMaxAge {
+		maxAge = rememberCookieMaxAge
+	}
 	c.SetCookie(&http.Cookie{
 		Name:     h.cfg.Session.Name,
 		Value:    sessID,
 		Path:     "/",
-		MaxAge:   h.cfg.Session.MaxAge,
+		MaxAge:   maxAge,
 		HttpOnly: h.cfg.Session.HTTPOnly,
 		Secure:   h.cfg.Session.Secure,
 		SameSite: http.SameSiteStrictMode,
 	})
+	if redirectMode {
+		return c.Redirect(http.StatusSeeOther, "/")
+	}
 	return c.JSON(http.StatusOK, map[string]string{"username": username})
 }
 

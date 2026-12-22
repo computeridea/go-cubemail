@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/emersion/go-imap/v2/imapclient"
@@ -31,7 +32,12 @@ func Connect(host string, port int, useTLS bool, timeout time.Duration, user, pa
 
 	var inner *imapclient.Client
 	if useTLS {
-		tlsCfg := &tls.Config{ServerName: host}
+		// GORC_IMAP_TLS_INSECURE=true skips certificate verification: for an IMAP server
+		// reached through an internal container name, whose certificate names the public host.
+		tlsCfg := &tls.Config{
+			ServerName:         host,
+			InsecureSkipVerify: strings.EqualFold(os.Getenv("GORC_IMAP_TLS_INSECURE"), "true"),
+		}
 		conn, err := tls.DialWithDialer(dialer, "tcp", addr, tlsCfg)
 		if err != nil {
 			return nil, fmt.Errorf("tls dial: %w", err)

@@ -7,10 +7,10 @@
  * plain text with support for automatic signature sections.
  */
 
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useMailStore } from '../stores/mail'
 import { extIcon, extColor } from '../utils/helpers'
-import { activeTheme, roleValue } from '../utils/theme'
+import { activeTheme, isThunderbirdTheme, roleValue } from '../utils/theme'
 import Icon from './Icon.vue'
 import SpinnerIcon from './SpinnerIcon.vue'
 import EnvelopeIllustration from './EnvelopeIllustration.vue'
@@ -44,14 +44,14 @@ function parseCalDate(s: string): Date | null {
 function formatCalDateTime(start: string, end: string): string {
   const d = parseCalDate(start)
   if (!d) return start
-  const dayName = d.toLocaleDateString('en-US', { weekday: 'long' })
-  const date = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+  const dayName = d.toLocaleDateString('it-IT', { weekday: 'long' })
+  const date = d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })
   const startTime = start.match(/(\d{2}:\d{2})$/)?.[1] ?? ''
   const endTime = end?.match(/(\d{2}:\d{2})$/)?.[1] ?? ''
   let result = `${dayName}, ${date}`
   if (startTime) {
     result += ` ${startTime}`
-    if (endTime) result += ` to ${endTime}`
+    if (endTime) result += ` – ${endTime}`
   }
   return result
 }
@@ -62,6 +62,27 @@ const mail = useMailStore()
 const m = computed(() => mail.selected)
 /** True while the message body is being fetched from the backend */
 const bodyLoading = computed(() => mail.bodyLoading)
+
+/** Whether the "More" actions menu of the Thunderbird layout is open */
+const moreOpen = ref(false)
+/** Reference element of the "More" button and its menu */
+const moreBtn = ref<HTMLElement | null>(null)
+
+/** Closes the "More" menu when clicking outside its element */
+function onDocClick(e: MouseEvent) {
+  if (moreBtn.value && !moreBtn.value.contains(e.target as Node)) moreOpen.value = false
+}
+
+/** Registers the outside-click listener for the "More" menu */
+onMounted(() => document.addEventListener('click', onDocClick))
+/** Removes the outside-click listener */
+onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
+
+/** Runs a Thunderbird "More" action and closes the menu */
+function moreAction(fn: () => void) {
+  moreOpen.value = false
+  fn()
+}
 
 /**
  * Formats an ISO raw date string to a full localized display layout.
@@ -116,8 +137,8 @@ const srcdoc = computed(() => {
     <div v-if="!m" class="flex-1 flex flex-col items-center justify-center bg-surface-2">
       <div class="es-root">
         <EnvelopeIllustration class="es-icon" />
-        <p class="es-title">Select an item to read</p>
-        <p class="es-sub">Nothing selected</p>
+        <p class="es-title">Seleziona un messaggio da leggere</p>
+        <p class="es-sub">Nessun messaggio selezionato</p>
       </div>
     </div>
 
@@ -128,11 +149,72 @@ const srcdoc = computed(() => {
         class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-surface/80 gap-3"
       >
         <SpinnerIcon />
-        <span class="text-[12px] text-fg-subtle tracking-wide">Loading message…</span>
+        <span class="text-[12px] text-fg-subtle tracking-wide">Caricamento messaggio…</span>
       </div>
 
-      <!-- Message header -->
-      <div class="py-3.5 px-4 border-b border-line bg-surface flex-shrink-0">
+      <!-- Message header (Thunderbird layout) -->
+      <div v-if="isThunderbirdTheme" class="tb-header px-4 py-2 border-b border-line bg-surface flex-shrink-0">
+        <div class="flex items-start gap-2 flex-wrap">
+          <div class="tb-avatar flex-shrink-0 mt-0.5">
+            <Icon name="user" :size="13" />
+          </div>
+          <div class="flex-1 min-w-[200px] text-[12px] leading-snug">
+            <div class="overflow-hidden whitespace-nowrap text-ellipsis">
+              <b class="text-fg-strong">{{ m.from?.name }}</b>
+              <span class="text-fg-subtle text-[11px] ml-1">&lt;{{ m.from?.addr }}&gt;</span>
+            </div>
+            <div class="flex items-baseline gap-2 text-[11px] text-fg-muted mt-0.5">
+              <span class="flex-1 min-w-0 overflow-hidden whitespace-nowrap text-ellipsis">
+                a <b class="text-fg">{{ m.to }}</b>
+              </span>
+              <span class="flex-shrink-0 whitespace-nowrap">{{ formatFullDate(m.rawDate || m.fullDate) }}</span>
+            </div>
+          </div>
+          <!-- Inline action toolbar, as in Thunderbird -->
+          <div class="tb-actions flex items-center flex-shrink-0 relative ml-auto">
+            <button class="tb-action tb-act-reply" type="button" title="Rispondi" @click="mail.reply()">
+              <Icon name="reply" :size="12" /><span>Rispondi</span>
+            </button>
+            <button class="tb-action tb-act-replyall" type="button" title="Rispondi a tutti" @click="mail.replyAll()">
+              <Icon name="reply-all" :size="12" /><span>Rispondi a tutti</span>
+            </button>
+            <button class="tb-action tb-act-forward" type="button" title="Inoltra" @click="mail.forward()">
+              <Icon name="forward" :size="12" /><span>Inoltra</span>
+            </button>
+            <button class="tb-action tb-act-archive" type="button" title="Archivia" @click="mail.archiveMail()">
+              <Icon name="archive" :size="12" /><span>Archivia</span>
+            </button>
+            <button class="tb-action tb-act-spam" type="button" title="Segna come spam" @click="mail.spamMail()">
+              <Icon name="shield-alert" :size="12" /><span>Spam</span>
+            </button>
+            <button class="tb-action tb-action-danger tb-act-delete" type="button" title="Elimina" @click="mail.deleteMail()">
+              <Icon name="trash-2" :size="12" /><span>Elimina</span>
+            </button>
+            <div class="relative" ref="moreBtn">
+              <button class="tb-action tb-act-more" type="button" title="Altro" @click.stop="moreOpen = !moreOpen">
+                <Icon name="ellipsis" :size="12" /><span>Altro</span>
+              </button>
+              <div v-if="moreOpen" class="tb-more-menu" @click.stop>
+                <button type="button" @click="moreAction(() => mail.showSource())">
+                  <Icon name="code-2" :size="13" /> Visualizza sorgente
+                </button>
+                <button type="button" @click="moreAction(() => mail.toggleRead())">
+                  <Icon name="circle-dot" :size="13" /> Segna come letto / non letto
+                </button>
+                <button type="button" @click="moreAction(() => mail.fetchFolderMessages(mail.folder))">
+                  <Icon name="refresh-cw" :size="13" /> Aggiorna cartella
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <h1 class="m-0 mt-1.5 mb-0 text-[15px] text-heading font-bold tracking-tight leading-snug">
+          {{ m.subject }}
+        </h1>
+      </div>
+
+      <!-- Message header (default layout) -->
+      <div v-else class="py-3.5 px-4 border-b border-line bg-surface flex-shrink-0">
         <h1 class="m-0 mb-2.5 text-[17px] text-heading font-bold tracking-tight leading-snug">
           {{ m.subject }}
         </h1>
@@ -147,7 +229,7 @@ const srcdoc = computed(() => {
               <b class="text-fg-strong">{{ m.from?.name }}</b>
               <span class="text-fg-subtle text-[12px] ml-1">&lt;{{ m.from?.addr }}&gt;</span>
             </div>
-            <div class="text-[12px] text-fg-muted mt-0.5">to <b class="text-fg">{{ m.to }}</b></div>
+            <div class="text-[12px] text-fg-muted mt-0.5">a <b class="text-fg">{{ m.to }}</b></div>
           </div>
           <!-- Date + actions -->
           <div class="flex-shrink-0 text-right">
@@ -156,21 +238,21 @@ const srcdoc = computed(() => {
             </div>
             <div class="flex gap-1 justify-end flex-wrap">
               <button class="tbtn tbtn-sm" type="button" @click="mail.reply()">
-                <Icon name="reply" :size="12" /> Reply
+                <Icon name="reply" :size="12" /> Rispondi
               </button>
               <button class="tbtn tbtn-sm" type="button" @click="mail.replyAll()">
-                <Icon name="reply-all" :size="12" /> Reply All
+                <Icon name="reply-all" :size="12" /> Rispondi a tutti
               </button>
               <button class="tbtn tbtn-sm" type="button" @click="mail.forward()">
-                <Icon name="forward" :size="12" /> Forward
+                <Icon name="forward" :size="12" /> Inoltra
               </button>
-              <button class="tbtn tbtn-sm" type="button" title="View source" @click="mail.showSource()">
+              <button class="tbtn tbtn-sm" type="button" title="Visualizza sorgente" @click="mail.showSource()">
                 <Icon name="code-2" :size="12" />
               </button>
-              <button class="tbtn tbtn-sm" type="button" title="Archive" @click="mail.archiveMail()">
+              <button class="tbtn tbtn-sm" type="button" title="Archivia" @click="mail.archiveMail()">
                 <Icon name="archive" :size="12" />
               </button>
-              <button class="tbtn tbtn-sm tbtn-danger" type="button" title="Delete" @click="mail.deleteMail()">
+              <button class="tbtn tbtn-sm tbtn-danger" type="button" title="Elimina" @click="mail.deleteMail()">
                 <Icon name="trash-2" :size="12" />
               </button>
             </div>
@@ -193,7 +275,7 @@ const srcdoc = computed(() => {
             <Icon name="map-pin" :size="11" class="inline mr-0.5" />{{ m.calendarInfo.location }}
           </span>
           <span v-if="m.calendarInfo.organizer" class="text-fg-subtle">
-            Organizer: {{ m.calendarInfo.organizer }}
+            Organizzatore: {{ m.calendarInfo.organizer }}
           </span>
         </div>
         <!-- Action buttons: RSVP for REQUEST, remove-only for CANCEL -->
@@ -204,35 +286,35 @@ const srcdoc = computed(() => {
               type="button"
               @click="mail.calendarRsvp('ACCEPTED')"
             >
-              ACCEPT
+              ACCETTA
             </button>
             <button
               class="px-3 py-1 text-[12px] font-semibold rounded-control bg-danger text-on-danger hover:opacity-90 transition-colors"
               type="button"
               @click="mail.calendarRsvp('DECLINED')"
             >
-              DECLINE
+              RIFIUTA
             </button>
             <button
               class="px-3 py-1 text-[12px] font-semibold rounded-control border border-action-2-line bg-action-2 text-on-action-2 hover:bg-action-2-hover transition-colors"
               type="button"
               @click="mail.calendarRsvp('TENTATIVE')"
             >
-              TENTATIVE
+              FORSE
             </button>
             <button
               class="px-3 py-1 text-[12px] font-semibold rounded-control border border-action-2-line bg-action-2 text-on-action-2 hover:bg-action-2-hover transition-colors"
               type="button"
               @click="mail.calendarDelegate()"
             >
-              DELEGATE ...
+              DELEGA ...
             </button>
             <button
               class="px-3 py-1 text-[12px] font-semibold rounded-control border border-action-2-line bg-action-2 text-on-action-2 hover:bg-action-2-hover transition-colors"
               type="button"
               @click="mail.calendarAddToCalendar()"
             >
-              ADD TO CALENDAR
+              AGGIUNGI AL CALENDARIO
             </button>
           </template>
           <template v-else>
@@ -241,7 +323,7 @@ const srcdoc = computed(() => {
               type="button"
               @click="mail.calendarAddToCalendar()"
             >
-              REMOVE FROM CALENDAR
+              RIMUOVI DAL CALENDARIO
             </button>
           </template>
         </div>
@@ -256,7 +338,7 @@ const srcdoc = computed(() => {
           class="text-[10.5px] uppercase text-fg-subtle tracking-wider font-semibold self-center mr-1 flex items-center gap-1"
         >
           <Icon name="paperclip" :size="11" />
-          {{ m.attachments.length }} attachment{{ m.attachments.length > 1 ? 's' : '' }}
+          {{ m.attachments.length }} {{ m.attachments.length > 1 ? 'allegati' : 'allegato' }}
         </span>
         <a
           v-for="(a, i) in m.attachments"
@@ -278,7 +360,7 @@ const srcdoc = computed(() => {
         :srcdoc="srcdoc"
         sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin"
         class="flex-1 w-full border-none"
-        title="Email content"
+        title="Contenuto del messaggio"
       ></iframe>
 
       <!-- Body: cancellation detail card -->
@@ -286,20 +368,20 @@ const srcdoc = computed(() => {
         v-else-if="m.isCalendarRequest && m.calendarInfo?.method === 'CANCEL' && !m.body?.length"
         class="flex-1 overflow-auto scroll-y py-5 px-5 text-[13px] text-fg"
       >
-        <p class="mb-5 text-[13.5px]">Your invitation or the whole event was canceled.</p>
+        <p class="mb-5 text-[13.5px]">Il tuo invito o l'intero evento è stato annullato.</p>
 
         <div v-if="m.calendarInfo.start_time" class="mb-4">
-          <div class="text-[10.5px] uppercase tracking-wider text-fg-subtle font-semibold mb-0.5">Time</div>
+          <div class="text-[10.5px] uppercase tracking-wider text-fg-subtle font-semibold mb-0.5">Ora</div>
           <div>{{ formatCalDateTime(m.calendarInfo.start_time, m.calendarInfo.end_time) }}</div>
         </div>
 
         <div v-if="m.calendarInfo.location" class="mb-4">
-          <div class="text-[10.5px] uppercase tracking-wider text-fg-subtle font-semibold mb-0.5">Location</div>
+          <div class="text-[10.5px] uppercase tracking-wider text-fg-subtle font-semibold mb-0.5">Luogo</div>
           <div>{{ m.calendarInfo.location }}</div>
         </div>
 
         <div v-if="m.calendarInfo.attendees?.length">
-          <div class="text-[10.5px] uppercase tracking-wider text-fg-subtle font-semibold mb-1.5">Attendees</div>
+          <div class="text-[10.5px] uppercase tracking-wider text-fg-subtle font-semibold mb-1.5">Partecipanti</div>
           <div class="flex flex-wrap gap-1.5">
             <span
               v-for="a in m.calendarInfo.attendees"
@@ -314,7 +396,7 @@ const srcdoc = computed(() => {
 
       <!-- Body: plain text fallback -->
       <div v-else class="flex-1 overflow-auto scroll-y py-4 px-5 text-[13.5px] leading-relaxed text-fg">
-        <p v-if="!m.body?.length" class="text-fg-subtle text-[12px]">(empty message)</p>
+        <p v-if="!m.body?.length" class="text-fg-subtle text-[12px]">(messaggio vuoto)</p>
         <p v-for="(p, i) in m.body" :key="i" class="m-0 mb-3 last:mb-0">{{ p }}</p>
         <div
           v-if="m.signature"

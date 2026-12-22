@@ -16,7 +16,8 @@ const (
 
 // CSRF implements the double-submit cookie pattern.
 // GET/HEAD/OPTIONS: issues a csrf_token cookie if absent.
-// POST/PUT/PATCH/DELETE: validates that X-CSRF-Token header matches the cookie.
+// POST/PUT/PATCH/DELETE: validates that the X-CSRF-Token header (or, for native HTML forms,
+// the csrf_token form field) matches the cookie.
 func CSRF() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
@@ -51,8 +52,12 @@ func CSRF() echo.MiddlewareFunc {
 				if err != nil || cookie.Value == "" {
 					return c.JSON(http.StatusForbidden, map[string]string{"error": "CSRF token missing"})
 				}
-				header := c.Request().Header.Get(csrfHeaderName)
-				if header == "" || header != cookie.Value {
+				token := c.Request().Header.Get(csrfHeaderName)
+				if token == "" {
+					// Native HTML form submission (e.g. the login form): token sent as a form field.
+					token = c.FormValue("csrf_token")
+				}
+				if token == "" || token != cookie.Value {
 					return c.JSON(http.StatusForbidden, map[string]string{"error": "CSRF token invalid"})
 				}
 			}

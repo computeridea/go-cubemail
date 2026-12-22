@@ -56,7 +56,7 @@ watch(
 )
 
 const isNew = computed(() => !mail.selectedEvent?.id)
-const title = computed(() => (isNew.value ? 'New Event' : 'Edit Event'))
+const title = computed(() => (isNew.value ? 'Nuovo evento' : 'Modifica evento'))
 
 async function save() {
   if (!form.value.summary.trim()) return
@@ -90,7 +90,7 @@ async function save() {
 
 async function remove() {
   if (!mail.selectedEvent?.id) return
-  if (!confirm('Delete this event?')) return
+  if (!confirm('Eliminare questo evento?')) return
   await mail.deleteEvent(mail.selectedEvent.id)
   mail.closeEditor()
 }
@@ -116,18 +116,18 @@ async function remove() {
       <div class="overflow-y-auto px-5 py-4 space-y-3">
         <!-- Title -->
         <div>
-          <label class="block text-xs text-fg-muted mb-1">Title *</label>
+          <label class="block text-xs text-fg-muted mb-1">Titolo *</label>
           <input
             v-model="form.summary"
             class="w-full border border-line rounded-control px-2.5 py-1.5 text-sm"
-            placeholder="Event title"
+            placeholder="Titolo evento"
             autofocus
           />
         </div>
 
         <!-- Calendar -->
         <div>
-          <label class="block text-xs text-fg-muted mb-1">Calendar</label>
+          <label class="block text-xs text-fg-muted mb-1">Calendario</label>
           <select v-model="form.calendar_id" class="w-full border border-line rounded-control px-2.5 py-1.5 text-sm">
             <option v-for="cal in mail.calendars" :key="cal.id" :value="cal.id">{{ cal.name }}</option>
           </select>
@@ -136,13 +136,13 @@ async function remove() {
         <!-- All day -->
         <label class="flex items-center gap-2 text-sm cursor-pointer">
           <input type="checkbox" v-model="form.is_all_day" class="checkbox" />
-          All day
+          Tutto il giorno
         </label>
 
         <!-- Start / End -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-fg-muted mb-1">Start</label>
+            <label class="block text-xs text-fg-muted mb-1">Inizio</label>
             <input
               v-model="form.start_at"
               :type="form.is_all_day ? 'date' : 'datetime-local'"
@@ -150,7 +150,7 @@ async function remove() {
             />
           </div>
           <div>
-            <label class="block text-xs text-fg-muted mb-1">End</label>
+            <label class="block text-xs text-fg-muted mb-1">Fine</label>
             <input
               v-model="form.end_at"
               :type="form.is_all_day ? 'date' : 'datetime-local'"
@@ -161,35 +161,35 @@ async function remove() {
 
         <!-- Location -->
         <div>
-          <label class="block text-xs text-fg-muted mb-1">Location</label>
+          <label class="block text-xs text-fg-muted mb-1">Luogo</label>
           <input
             v-model="form.location"
             class="w-full border border-line rounded-control px-2.5 py-1.5 text-sm"
-            placeholder="Optional location"
+            placeholder="Luogo (facoltativo)"
           />
         </div>
 
         <!-- Description -->
         <div>
-          <label class="block text-xs text-fg-muted mb-1">Description</label>
+          <label class="block text-xs text-fg-muted mb-1">Descrizione</label>
           <textarea
             v-model="form.description"
             rows="3"
             class="w-full border border-line rounded-control px-2.5 py-1.5 text-sm resize-none"
-            placeholder="Optional notes"
+            placeholder="Note (facoltative)"
           />
         </div>
 
         <!-- Recurrence -->
         <div>
-          <label class="block text-xs text-fg-muted mb-1">Recurrence (RRULE)</label>
+          <label class="block text-xs text-fg-muted mb-1">Ricorrenza (RRULE)</label>
           <select v-model="form.rrule" class="w-full border border-line rounded-control px-2.5 py-1.5 text-sm">
-            <option value="">No recurrence</option>
-            <option value="FREQ=DAILY">Daily</option>
-            <option value="FREQ=WEEKLY">Weekly</option>
-            <option value="FREQ=MONTHLY">Monthly</option>
-            <option value="FREQ=YEARLY">Yearly</option>
-            <option value="FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR">Weekdays (Mon–Fri)</option>
+            <option value="">Nessuna ricorrenza</option>
+            <option value="FREQ=DAILY">Giornaliera</option>
+            <option value="FREQ=WEEKLY">Settimanale</option>
+            <option value="FREQ=MONTHLY">Mensile</option>
+            <option value="FREQ=YEARLY">Annuale</option>
+            <option value="FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR">Giorni feriali (lun–ven)</option>
           </select>
         </div>
       </div>
@@ -197,14 +197,14 @@ async function remove() {
       <!-- Footer -->
       <div class="flex items-center justify-between px-5 py-3 border-t border-line">
         <button v-if="!isNew" class="tbtn tbtn-danger hover:bg-err-soft" @click="remove">
-          <Icon name="trash-2" :size="13" class="mr-1" /> Delete
+          <Icon name="trash-2" :size="13" class="mr-1" /> Elimina
         </button>
         <div v-else />
         <div class="flex gap-2">
-          <button class="tbtn" @click="mail.closeEditor()">Cancel</button>
+          <button class="tbtn" @click="mail.closeEditor()">Annulla</button>
           <button class="tbtn tbtn-primary" :disabled="saving || !form.summary.trim()" @click="save">
             <Icon v-if="saving" name="loader-circle" :size="13" class="animate-spin mr-1" />
-            {{ isNew ? 'Create' : 'Save' }}
+            {{ isNew ? 'Crea' : 'Salva' }}
           </button>
         </div>
       </div>

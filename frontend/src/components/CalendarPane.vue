@@ -8,20 +8,20 @@ import { DEFAULT_CAL_COLOR, inkOn } from '../utils/helpers'
 const mail = useMailStore()
 
 const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
+  'Gennaio',
+  'Febbraio',
+  'Marzo',
+  'Aprile',
+  'Maggio',
+  'Giugno',
+  'Luglio',
+  'Agosto',
+  'Settembre',
+  'Ottobre',
+  'Novembre',
+  'Dicembre',
 ]
-const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const DOW = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab']
 
 // ── Title for toolbar ──────────────────────────────────────────────────────
 const viewTitle = computed(() => {
@@ -34,7 +34,7 @@ const viewTitle = computed(() => {
     sat.setDate(sun.getDate() + 6)
     return `${MONTHS[sun.getMonth()]} ${sun.getDate()} – ${sat.getDate()}, ${sat.getFullYear()}`
   }
-  return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
 })
 
 // ── Month grid cells ───────────────────────────────────────────────────────
@@ -118,16 +118,14 @@ function eventsForDayHour(date: Date, hour: number): CalendarEvent[] {
 }
 
 function formatHour(h: number): string {
-  return h === 0 ? '12 AM' : h < 12 ? `${h} AM` : h === 12 ? '12 PM' : `${h - 12} PM`
+  return `${String(h).padStart(2, '0')}:00`
 }
 
 function formatEventTime(iso: string): string {
   const d = new Date(iso)
   const h = d.getHours(),
     min = d.getMinutes()
-  const suffix = h < 12 ? 'AM' : 'PM'
-  const hh = h % 12 || 12
-  return `${hh}:${String(min).padStart(2, '0')} ${suffix}`
+  return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`
 }
 
 function isToday(date: Date): boolean {
@@ -227,7 +225,7 @@ watch(
       <button class="tbtn" type="button" @click="mail.navigateNext()">
         <Icon name="chevron-right" :size="13" />
       </button>
-      <button class="tbtn" type="button" @click="mail.navigateToday()">Today</button>
+      <button class="tbtn" type="button" @click="mail.navigateToday()">Oggi</button>
       <span class="text-[15px] font-bold text-heading ml-2.5">{{ viewTitle }}</span>
       <div class="ml-auto flex gap-1.5">
         <button
@@ -235,23 +233,23 @@ watch(
           type="button"
           @click="mail.calView = 'day'"
         >
-          Day
+          Giorno
         </button>
         <button
           :class="['tbtn', mail.calView === 'week' ? 'tbtn-primary' : '']"
           type="button"
           @click="mail.calView = 'week'"
         >
-          Week
+          Settimana
         </button>
         <button
           :class="['tbtn', mail.calView === 'month' ? 'tbtn-primary' : '']"
           type="button"
           @click="mail.calView = 'month'"
         >
-          Month
+          Mese
         </button>
-        <button class="tbtn" type="button" @click="mail.openNewEvent()"><Icon name="plus" :size="13" /> Event</button>
+        <button class="tbtn" type="button" @click="mail.openNewEvent()"><Icon name="plus" :size="13" /> Evento</button>
       </div>
     </div>
 
@@ -290,7 +288,7 @@ watch(
             {{ ev.summary }}
           </div>
           <div v-if="cell.events.length > 3" class="cal-evt text-fg-muted" style="background: transparent">
-            +{{ cell.events.length - 3 }} more
+            +{{ cell.events.length - 3 }} altri
           </div>
         </div>
       </div>

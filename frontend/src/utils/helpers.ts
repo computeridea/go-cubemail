@@ -47,6 +47,63 @@ export function formatDate(raw: string, goFmt?: string): string {
 }
 
 /**
+ * Italian folder labels used by the Thunderbird layout, as in Thunderbird's Italian version.
+ * Unknown labels are returned unchanged.
+ */
+const TB_FOLDER_LABELS: Record<string, string> = {
+  inbox: 'Posta in arrivo',
+  drafts: 'Bozze',
+  sent: 'Posta inviata',
+  'sent items': 'Posta inviata',
+  trash: 'Cestino',
+  'deleted items': 'Cestino',
+  junk: 'Spam',
+  'junk mail': 'Spam',
+  archive: 'Archivi',
+  archives: 'Archivi',
+  templates: 'Modelli',
+  starred: 'Speciali',
+  shared: 'Condivise',
+}
+
+/**
+ * Translates a folder label to the Italian name Thunderbird uses.
+ *
+ * @param label - The folder label returned by the backend.
+ * @returns The Italian folder name, or the input label when it is not a system folder.
+ */
+export function folderLabelIt(label: string): string {
+  return TB_FOLDER_LABELS[(label || '').trim().toLowerCase()] || label
+}
+
+/**
+ * Formats a message date like Thunderbird's message list: only the time for today,
+ * "dd/mm/yyyy, hh:mm" for any other day.
+ *
+ * @param raw - The raw date string (e.g. "17/12/2026 14:05" or an ISO date).
+ * @returns The formatted date string.
+ */
+export function formatTbDate(raw: string): string {
+  if (!raw) return ''
+  const pad = (n: number) => String(n).padStart(2, '0')
+  let d: Date | null = null
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})[ ,]+(\d{2}):(\d{2})/.exec(raw.trim())
+  if (m) d = new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5])
+  if (!d || isNaN(d.getTime())) {
+    d = new Date(raw)
+    if (isNaN(d.getTime())) d = new Date(raw.replace(/^[A-Za-z]{3},\s*/, ''))
+    if (isNaN(d.getTime())) d = new Date(raw.replace(' ', 'T'))
+  }
+  if (isNaN(d.getTime())) return raw
+  const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  const now = new Date()
+  const sameDay =
+    d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()
+  if (sameDay) return time
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}, ${time}`
+}
+
+/**
  * Extracts the initials from a name string (maximum of two uppercase initials).
  *
  * @param name - The full name of the contact.
