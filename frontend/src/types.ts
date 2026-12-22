@@ -215,6 +215,8 @@ export interface UserSettings {
   oof_message: string
   /** Id of the chosen theme; '' follows the server default */
   theme: string
+  /** Custom colors of the five labels: { label1: '#rrggbb', ... }; missing tags use the theme default */
+  tag_colors: Record<string, string>
 }
 
 /**

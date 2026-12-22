@@ -16,4 +16,7 @@ type UserSettings struct {
 	// It must not carry a `default:` tag: the settings upsert is a Create, and
 	// GORM replaces a zero value with the tagged default, so it could never be cleared.
 	Theme string
+	// TagColors is a JSON object mapping tag ids (label1..label5) to #rrggbb colors.
+	// Empty means the theme's default colors. No `default:` tag, for the same reason as Theme.
+	TagColors string `gorm:"type:text"`
 }

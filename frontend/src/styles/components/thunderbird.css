@@ -277,26 +277,36 @@
     font-size: 12.5px;
   }
   /* Message tags 1-5, as in Thunderbird: the row text takes the tag colour.
-     Roles of the theme; warn and star are mixed toward fg to keep WCAG AAA contrast in both schemes. */
+     Defaults come from the theme roles; warn and star are mixed toward fg to keep WCAG AAA
+     contrast in both schemes. A user-chosen color is set inline on the root as --tb-tag-N
+     (see utils/tagColors.ts) and replaces the default. */
+  :root[data-theme='thunderbird'],
+  :root[data-theme='thunderbird-dark'] {
+    --tb-tag-1: var(--color-danger);
+    --tb-tag-2: color-mix(in srgb, var(--color-warn) 75%, var(--color-fg));
+    --tb-tag-3: color-mix(in srgb, var(--color-star) 75%, var(--color-fg));
+    --tb-tag-4: var(--color-ok);
+    --tb-tag-5: var(--color-link);
+  }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-1:not(.selected) .from,
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-1:not(.selected) .subject {
-    color: var(--color-danger);
+    color: var(--tb-tag-1);
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-2:not(.selected) .from,
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-2:not(.selected) .subject {
-    color: color-mix(in srgb, var(--color-warn) 75%, var(--color-fg));
+    color: var(--tb-tag-2);
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-3:not(.selected) .from,
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-3:not(.selected) .subject {
-    color: color-mix(in srgb, var(--color-star) 75%, var(--color-fg));
+    color: var(--tb-tag-3);
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-4:not(.selected) .from,
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-4:not(.selected) .subject {
-    color: var(--color-ok);
+    color: var(--tb-tag-4);
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-5:not(.selected) .from,
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-5:not(.selected) .subject {
-    color: var(--color-link);
+    color: var(--tb-tag-5);
   }
 
   /* Reading pane: small avatar and flat inline action toolbar */
@@ -395,19 +405,19 @@
     background: var(--color-fg-muted);
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag.tb-tag-dot-1 .tb-tag-dot {
-    background: var(--color-danger);
+    background: var(--tb-tag-1);
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag.tb-tag-dot-2 .tb-tag-dot {
-    background: color-mix(in srgb, var(--color-warn) 75%, var(--color-fg));
+    background: var(--tb-tag-2);
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag.tb-tag-dot-3 .tb-tag-dot {
-    background: color-mix(in srgb, var(--color-star) 75%, var(--color-fg));
+    background: var(--tb-tag-3);
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag.tb-tag-dot-4 .tb-tag-dot {
-    background: var(--color-ok);
+    background: var(--tb-tag-4);
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag.tb-tag-dot-5 .tb-tag-dot {
-    background: var(--color-link);
+    background: var(--tb-tag-5);
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag.on {
     font-weight: 600;

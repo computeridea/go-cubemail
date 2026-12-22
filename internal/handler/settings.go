@@ -1,8 +1,10 @@
 package handler
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -33,6 +35,8 @@ type settingsRequest struct {
 	OOFMessage   *string `json:"oof_message"`
 	// Theme is a registered theme id, or "" to follow the server default.
 	Theme *string `json:"theme"`
+	// TagColors maps tag ids (label1..label5) to #rrggbb colors; an empty object resets the defaults.
+	TagColors *map[string]string `json:"tag_colors"`
 }
 
 // settingsResponse is the JSON shape returned by GET /api/v1/settings.
@@ -46,6 +50,37 @@ type settingsResponse struct {
 	OOFMessage   string `json:"oof_message"`
 	// Theme is a registered theme id, or "" when the user follows the server default.
 	Theme string `json:"theme"`
+	// TagColors maps tag ids (label1..label5) to #rrggbb colors.
+	TagColors map[string]string `json:"tag_colors"`
+}
+
+// tagColorPattern is the accepted shape of a tag color (hex, 6 digits).
+var tagColorPattern = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+
+// validTagID reports whether id is one of the five Thunderbird labels.
+func validTagID(id string) bool {
+	switch id {
+	case "label1", "label2", "label3", "label4", "label5":
+		return true
+	}
+	return false
+}
+
+// decodeTagColors reads the stored JSON map; an empty value or invalid JSON is an empty map.
+func decodeTagColors(raw string) map[string]string {
+	out := map[string]string{}
+	if raw == "" {
+		return out
+	}
+	if err := json.Unmarshal([]byte(raw), &out); err != nil {
+		return map[string]string{}
+	}
+	for id, color := range out {
+		if !validTagID(id) || !tagColorPattern.MatchString(color) {
+			delete(out, id)
+		}
+	}
+	return out
 }
 
 func toSettingsResponse(s *model.UserSettings) settingsResponse {
@@ -63,6 +98,7 @@ func toSettingsResponse(s *model.UserSettings) settingsResponse {
 		OOFEnabled:   s.OOFEnabled,
 		OOFMessage:   s.OOFMessage,
 		Theme:        themeID,
+		TagColors:    decodeTagColors(s.TagColors),
 	}
 }
 
@@ -138,6 +174,16 @@ func (h *SettingsHandler) SaveSettings(c *echo.Context) error {
 	if req.Theme != nil && *req.Theme != "" && !theme.Valid(*req.Theme) {
 		return c.JSON(http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("unknown theme %q", *req.Theme)})
 	}
+	if req.TagColors != nil {
+		for id, color := range *req.TagColors {
+			if !validTagID(id) {
+				return c.JSON(http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("unknown tag %q", id)})
+			}
+			if !tagColorPattern.MatchString(color) {
+				return c.JSON(http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("invalid tag color %q", color)})
+			}
+		}
+	}
 	userID, err := getUserID(c, h.db)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "user lookup failed"})
@@ -169,6 +215,17 @@ func (h *SettingsHandler) SaveSettings(c *echo.Context) error {
 	}
 	if req.Theme != nil {
 		s.Theme = *req.Theme
+	}
+	if req.TagColors != nil {
+		if len(*req.TagColors) == 0 {
+			s.TagColors = ""
+		} else {
+			raw, err := json.Marshal(*req.TagColors)
+			if err != nil {
+				return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			}
+			s.TagColors = string(raw)
+		}
 	}
 	if err := h.settingsRepo.Save(s); err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": err.Error()})

@@ -66,7 +66,10 @@ export function useMailApi({ auth, folders, mails, folder, selectedId }: MailApi
         snippet: m.subject || '',
         unread: !m.seen,
         starred: !!m.flagged,
-        tags: Array.isArray(m.keywords) ? (m.keywords as unknown[]).map((k) => String(k).toLowerCase()) : [],
+        // IMAP keywords are stored as $labelN: drop the $ so they match the tag ids ('label1'..'label5')
+        tags: Array.isArray(m.keywords)
+          ? (m.keywords as unknown[]).map((k) => String(k).toLowerCase().replace(/^\$/, ''))
+          : [],
         size: Number(m.size) || 0,
         attachments: [],
         htmlBody: '',

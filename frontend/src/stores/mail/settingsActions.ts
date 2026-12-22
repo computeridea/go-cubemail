@@ -3,6 +3,7 @@ import type { Ref } from 'vue'
 import type { Identity, UserSettings } from '../../types'
 import type { useAuthStore } from '../auth'
 import type { useToastStore } from '../toast'
+import { applyTagColors } from '../../utils/tagColors'
 
 type AuthStore = ReturnType<typeof useAuthStore>
 type ToastStore = ReturnType<typeof useToastStore>
@@ -23,6 +24,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   oof_enabled: false,
   oof_message: '',
   theme: '',
+  tag_colors: {},
 }
 
 export function useSettingsActions({ auth, toast, identities, settings }: SettingsActionsContext) {
@@ -33,6 +35,7 @@ export function useSettingsActions({ auth, toast, identities, settings }: Settin
       settings.value = res.data as UserSettings
       // the user's own theme replaces the one this browser remembered
       auth.setTheme(settings.value.theme || '')
+      applyTagColors(settings.value.tag_colors)
     } catch {
       settings.value = { ...DEFAULT_SETTINGS }
     }
@@ -42,6 +45,7 @@ export function useSettingsActions({ auth, toast, identities, settings }: Settin
     try {
       const res = await axios.put(`${API_BASE}/settings`, data)
       settings.value = res.data as UserSettings
+      applyTagColors(settings.value.tag_colors)
       toast.success('Impostazioni salvate.')
     } catch (e: any) {
       toast.error(e.response?.data?.error || 'Salvataggio impostazioni non riuscito.')
@@ -58,6 +62,23 @@ export function useSettingsActions({ auth, toast, identities, settings }: Settin
       settings.value = res.data as UserSettings
       return true
     } catch {
+      return false
+    }
+  }
+
+  /**
+   * Saves the custom colors of labels 1-5 and applies them. An empty object restores the theme defaults.
+   * Reports whether the server accepted the colors, so the caller can put the previous ones back.
+   */
+  async function saveTagColors(colors: Record<string, string>): Promise<boolean> {
+    try {
+      const res = await axios.put(`${API_BASE}/settings`, { tag_colors: colors })
+      settings.value = res.data as UserSettings
+      applyTagColors(settings.value.tag_colors)
+      toast.success('Colori delle etichette salvati.')
+      return true
+    } catch (e: any) {
+      toast.error(e.response?.data?.error || 'Salvataggio colori non riuscito.')
       return false
     }
   }
@@ -116,6 +137,7 @@ export function useSettingsActions({ auth, toast, identities, settings }: Settin
     fetchSettings,
     saveSettings,
     saveTheme,
+    saveTagColors,
     fetchIdentities,
     createIdentity,
     updateIdentity,

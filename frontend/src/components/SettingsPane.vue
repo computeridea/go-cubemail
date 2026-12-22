@@ -4,7 +4,9 @@ import Icon from './Icon.vue'
 import { useMailStore } from '../stores/mail'
 import { useAuthStore } from '../stores/auth'
 import { useToastStore } from '../stores/toast'
-import { activeTheme } from '../utils/theme'
+import { activeTheme, roleValue } from '../utils/theme'
+import { applyTagColors, isValidTagColor, tagColorRole } from '../utils/tagColors'
+import { TAGS } from '../stores/mail/constants'
 import { initWebPush } from '../utils/webpush'
 import type { Identity, UserSettings } from '../types'
 
@@ -105,6 +107,7 @@ const prefs = reactive<UserSettings>({
   oof_enabled: false,
   oof_message: '',
   theme: '',
+  tag_colors: {},
 })
 const savingPrefs = ref(false)
 
@@ -178,6 +181,52 @@ async function chooseTheme(id: string) {
     toast.error('Impossibile salvare il tema. È stato ripristinato il precedente.')
   }
   savingTheme.value = false
+}
+
+// ── Label colors (Thunderbird tags, keys 1-5) ───────────────────────────────
+/** Custom colors saved in the account: { label1: '#rrggbb', ... } */
+const tagColors = computed<Record<string, string>>(() => mail.settings?.tag_colors ?? {})
+const savingTags = ref(false)
+const hasCustomTags = computed(() => Object.keys(tagColors.value).length > 0)
+
+/** Value shown by the color picker: the saved color, or the current theme's role color */
+function tagColorValue(id: string, key: string): string {
+  const custom = tagColors.value[id]
+  if (isValidTagColor(custom)) return custom
+  const role = roleValue(tagColorRole(key))
+  if (isValidTagColor(role)) return role
+  const fg = roleValue('--color-fg')
+  return isValidTagColor(fg) ? fg : custom ?? ''
+}
+
+/** Applies the colors at once and saves them; if the save fails the previous colors come back. */
+async function saveTagColors(next: Record<string, string>) {
+  if (savingTags.value) return
+  const previous = { ...tagColors.value }
+  savingTags.value = true
+  applyTagColors(next)
+  const saved = await mail.saveTagColors(next)
+  if (!saved) applyTagColors(previous)
+  savingTags.value = false
+}
+
+/** Picks a new color for one label */
+function onTagColor(id: string, e: Event) {
+  const color = (e.target as HTMLInputElement).value.toLowerCase()
+  if (!isValidTagColor(color)) return
+  saveTagColors({ ...tagColors.value, [id]: color })
+}
+
+/** Gives one label the theme default color again */
+function resetTagColor(id: string) {
+  const next = { ...tagColors.value }
+  delete next[id]
+  saveTagColors(next)
+}
+
+/** Gives all labels the theme default colors again */
+function resetAllTagColors() {
+  saveTagColors({})
 }
 
 async function savePrefs() {
@@ -411,6 +460,56 @@ async function savePrefs() {
             >
           </label>
         </fieldset>
+
+        <!-- Custom colors of the five labels (keys 1-5) -->
+        <div class="mt-6">
+          <h3 class="text-[13px] font-semibold text-fg mb-1">Colori delle etichette</h3>
+          <p class="text-[12px] text-fg-muted mb-3">
+            Scegli il colore di ogni etichetta (tasti da 1 a 5). Il colore si applica subito e viene salvato nel tuo
+            account, così lo ritrovi su ogni browser.
+          </p>
+          <div class="border border-line rounded-surface overflow-hidden">
+            <div
+              v-for="t in TAGS"
+              :key="t.id"
+              class="flex items-center gap-3 px-4 py-2 border-b border-line last:border-b-0 text-[13px] text-fg"
+            >
+              <span
+                class="inline-block w-[18px] h-[18px] rounded-control border border-line flex-shrink-0"
+                :style="{ background: `var(--tb-tag-${t.key}, var(${tagColorRole(t.key)}))` }"
+              ></span>
+              <span class="flex-1">{{ t.name }}</span>
+              <span class="text-[11px] text-fg-muted">tasto {{ t.key }}</span>
+              <input
+                type="color"
+                class="w-[36px] h-[24px] rounded-control border border-line bg-transparent cursor-pointer p-0"
+                :value="tagColorValue(t.id, t.key)"
+                :disabled="savingTags"
+                :title="`Colore dell'etichetta ${t.name}`"
+                :aria-label="`Colore dell'etichetta ${t.name}`"
+                @input="onTagColor(t.id, $event)"
+              />
+              <button
+                type="button"
+                class="tbtn text-[11px] py-0.5"
+                :disabled="savingTags || !tagColors[t.id]"
+                :title="`Ripristina il colore predefinito di ${t.name}`"
+                @click="resetTagColor(t.id)"
+              >
+                <Icon name="refresh-cw" :size="11" />
+              </button>
+            </div>
+          </div>
+          <button
+            v-if="hasCustomTags"
+            type="button"
+            class="tbtn text-[12px] mt-2"
+            :disabled="savingTags"
+            @click="resetAllTagColors"
+          >
+            Ripristina colori predefiniti
+          </button>
+        </div>
       </div>
     </div>
   </div>
