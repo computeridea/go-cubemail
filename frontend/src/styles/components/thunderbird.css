@@ -211,9 +211,39 @@
     cursor: default;
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-cols {
+    display: grid;
+    align-items: center;
     height: 22px;
     gap: 6px;
+    padding: 0 8px;
     background: var(--color-surface-2);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-col {
+    position: relative;
+    min-width: 0;
+  }
+  /* Resize handles at the column edges, as in Thunderbird */
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-col-resize {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: col-resize;
+    z-index: 1;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-col-resize-end {
+    right: -7px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-col-resize-start {
+    left: -7px;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-col-resize:hover,
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-col-resize:focus-visible {
+    background: var(--color-line);
+    outline: none;
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row {
     display: grid;
@@ -245,6 +275,28 @@
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row .subject {
     font-size: 12.5px;
+  }
+  /* Message tags 1-5, as in Thunderbird: the row text takes the tag colour.
+     Roles of the theme; warn and star are mixed toward fg to keep WCAG AAA contrast in both schemes. */
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-1:not(.selected) .from,
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-1:not(.selected) .subject {
+    color: var(--color-danger);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-2:not(.selected) .from,
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-2:not(.selected) .subject {
+    color: color-mix(in srgb, var(--color-warn) 75%, var(--color-fg));
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-3:not(.selected) .from,
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-3:not(.selected) .subject {
+    color: color-mix(in srgb, var(--color-star) 75%, var(--color-fg));
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-4:not(.selected) .from,
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-4:not(.selected) .subject {
+    color: var(--color-ok);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-5:not(.selected) .from,
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .mail-row.tb-row.tb-tag-5:not(.selected) .subject {
+    color: var(--color-link);
   }
 
   /* Reading pane: small avatar and flat inline action toolbar */
@@ -329,5 +381,43 @@
   }
   :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-menu button:hover {
     background: var(--color-row-hover);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-sep {
+    height: 1px;
+    margin: 3px 0;
+    background: var(--color-line-soft);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag .tb-tag-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-control);
+    flex-shrink: 0;
+    background: var(--color-fg-muted);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag.tb-tag-dot-1 .tb-tag-dot {
+    background: var(--color-danger);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag.tb-tag-dot-2 .tb-tag-dot {
+    background: color-mix(in srgb, var(--color-warn) 75%, var(--color-fg));
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag.tb-tag-dot-3 .tb-tag-dot {
+    background: color-mix(in srgb, var(--color-star) 75%, var(--color-fg));
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag.tb-tag-dot-4 .tb-tag-dot {
+    background: var(--color-ok);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag.tb-tag-dot-5 .tb-tag-dot {
+    background: var(--color-link);
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag.on {
+    font-weight: 600;
+  }
+  :is(:root[data-theme='thunderbird'], :root[data-theme='thunderbird-dark']) .tb-more-tag .tb-tag-key {
+    font-size: 10px;
+    color: var(--color-fg-subtle);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    padding: 0 4px;
+    line-height: 14px;
   }
 }

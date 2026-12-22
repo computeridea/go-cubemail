@@ -17,6 +17,7 @@ type Envelope struct {
 	Date      string   `json:"date"`
 	Seen      bool     `json:"seen"`
 	Flagged   bool     `json:"flagged"`
+	Keywords  []string `json:"keywords"`
 	Size      int64    `json:"size"`
 }
 
@@ -71,6 +72,12 @@ func (c *Client) FetchEnvelopes(uids []imap.UID) ([]Envelope, error) {
 				env.Seen = true
 			case imap.FlagFlagged:
 				env.Flagged = true
+			default:
+				// Custom keywords (e.g. Thunderbird tags $label1..$label5); system flags start with a backslash.
+				name := string(f)
+				if !strings.HasPrefix(name, "\\") {
+					env.Keywords = append(env.Keywords, strings.ToLower(name))
+				}
 			}
 		}
 		result = append(result, env)
@@ -123,6 +130,19 @@ func (c *Client) MarkFlagged(uid imap.UID, flagged bool) error {
 	return c.Client.Store(imap.UIDSetNum(uid), &imap.StoreFlags{
 		Op:    op,
 		Flags: []imap.Flag{imap.FlagFlagged},
+	}, nil).Close()
+}
+
+// MarkKeyword adds or removes a custom IMAP keyword (e.g. $label1 for the Thunderbird tags)
+// on the message with the given UID.
+func (c *Client) MarkKeyword(uid imap.UID, keyword string, on bool) error {
+	op := imap.StoreFlagsAdd
+	if !on {
+		op = imap.StoreFlagsDel
+	}
+	return c.Client.Store(imap.UIDSetNum(uid), &imap.StoreFlags{
+		Op:    op,
+		Flags: []imap.Flag{imap.Flag(keyword)},
 	}, nil).Close()
 }
 

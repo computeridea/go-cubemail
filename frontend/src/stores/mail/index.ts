@@ -97,7 +97,9 @@ export const useMailStore = defineStore('mail', () => {
   /** Raw MIME RFC 822 source text loaded from backend */
   const sourceRaw = ref('')
   /** Quick filter bar state (Thunderbird-style filters on the message list) */
-  const quickFilter = ref({ unread: false, starred: false, contacts: false, attachments: false })
+  const quickFilter = ref({ unread: false, starred: false, contacts: false, tags: false, attachments: false })
+  /** Counter incremented by the quick filter shortcut (Ctrl+Shift+K) to focus the filter field */
+  const focusFilterSeq = ref(0)
   /** Field searched by the filter text in the Thunderbird "Filter messages by" row ('all' = every field) */
   const filterField = ref<'all' | 'from' | 'to' | 'subject' | 'body'>('all')
   /** Active sort field for the mail list */
@@ -148,6 +150,7 @@ export const useMailStore = defineStore('mail', () => {
     // Quick filter bar: each toggle narrows the list, all toggles combine with the search text
     if (quickFilter.value.unread) xs = xs.filter((m) => m.unread)
     if (quickFilter.value.starred) xs = xs.filter((m) => m.starred)
+    if (quickFilter.value.tags) xs = xs.filter((m) => (m.tags?.length ?? 0) > 0)
     if (quickFilter.value.attachments) xs = xs.filter((m) => (m.attachments?.length ?? 0) > 0)
     if (quickFilter.value.contacts) {
       const known = new Set(contacts.value.map((c) => (c.email || '').toLowerCase()))
@@ -374,6 +377,12 @@ export const useMailStore = defineStore('mail', () => {
     { deep: false },
   )
 
+  /** Opens the mail view and asks the quick filter field to take focus (Thunderbird Ctrl+Shift+K) */
+  function focusQuickFilter(): void {
+    view.value = 'mail'
+    focusFilterSeq.value++
+  }
+
   // ── Return ─────────────────────────────────────────────────────────────────
   return {
     // state
@@ -395,6 +404,8 @@ export const useMailStore = defineStore('mail', () => {
     sourceMail,
     sourceRaw,
     quickFilter,
+    focusFilterSeq,
+    focusQuickFilter,
     filterField,
     sortBy,
     sortDir,

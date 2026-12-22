@@ -3,6 +3,7 @@ package handler
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"go-cubemail/internal/session"
 
@@ -55,6 +56,15 @@ func (h *MessageHandler) Flag(c *echo.Context) error {
 		}
 	case "flagged":
 		err = conn.MarkFlagged(imapUID, value)
+	case "keyword":
+		// Thunderbird tags are stored as IMAP keywords $label1..$label5.
+		keyword := strings.ToLower(c.FormValue("keyword"))
+		switch keyword {
+		case "$label1", "$label2", "$label3", "$label4", "$label5":
+			err = conn.MarkKeyword(imapUID, keyword, value)
+		default:
+			return echo.ErrBadRequest
+		}
 	}
 	if err != nil {
 		return err

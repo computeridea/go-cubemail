@@ -370,5 +370,78 @@ export function useMailActions({
     toast.success('Messaggio segnato come spam.')
   }
 
-  return { selectMsg, toggleSelect, toggleRead, archiveMail, moveMail, deleteMail, spamMail }
+  	/**
+	 * Toggles the star (\Flagged) on the active message or the checked batch,
+	 * updating local state and syncing the flag to the server.
+	 */
+	async function toggleStar(): Promise<void> {
+		const ids = _resolveIds()
+		if (!ids.length) return
+		const targets = ids.map((id) => mails.value.find((x) => x.id === id)).filter((m): m is MailMessage => !!m)
+		if (!targets.length) return
+		const nowStarred = !targets.every((m) => m.starred)
+		targets.forEach((m) => {
+			m.starred = nowStarred
+		})
+		selectedIds.value = new Set()
+		if (auth.isApiOnline) {
+			const mailbox = _resolveMailbox()
+			await Promise.all(
+				targets.map(async (m) => {
+					const params = new URLSearchParams()
+					params.append('flag', 'flagged')
+					params.append('value', nowStarred ? '1' : '0')
+					await axios
+						.post(`${API_BASE}/mail/${encodeURIComponent(mailbox)}/${m.id}/flag`, params, {
+							headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+						})
+						.catch(() => {
+							m.starred = !nowStarred
+						})
+				}),
+			)
+		}
+	}
+
+	/**
+	 * Toggles a Thunderbird tag (IMAP keyword $labelN) on the active message or the checked batch.
+	 * If every target already has the tag it is removed, otherwise it is added.
+	 *
+	 * @param tagId - Tag id without the dollar sign ('label1'..'label5').
+	 */
+	async function toggleTag(tagId: string): Promise<void> {
+		const ids = _resolveIds()
+		if (!ids.length) return
+		const targets = ids.map((id) => mails.value.find((x) => x.id === id)).filter((m): m is MailMessage => !!m)
+		if (!targets.length) return
+		const remove = targets.every((m) => (m.tags || []).includes(tagId))
+		const before = new Map(targets.map((m) => [m.id, [...(m.tags || [])]]))
+		targets.forEach((m) => {
+			const set = new Set(m.tags || [])
+			if (remove) set.delete(tagId)
+			else set.add(tagId)
+			m.tags = [...set]
+		})
+		selectedIds.value = new Set()
+		if (auth.isApiOnline) {
+			const mailbox = _resolveMailbox()
+			await Promise.all(
+				targets.map(async (m) => {
+					const params = new URLSearchParams()
+					params.append('flag', 'keyword')
+					params.append('keyword', `$${tagId}`)
+					params.append('value', remove ? '0' : '1')
+					await axios
+						.post(`${API_BASE}/mail/${encodeURIComponent(mailbox)}/${m.id}/flag`, params, {
+							headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+						})
+						.catch(() => {
+							m.tags = before.get(m.id) || []
+						})
+				}),
+			)
+		}
+	}
+
+	return { selectMsg, toggleSelect, toggleRead, toggleStar, toggleTag, archiveMail, moveMail, deleteMail, spamMail }
 }

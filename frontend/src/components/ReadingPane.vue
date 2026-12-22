@@ -9,6 +9,7 @@
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useMailStore } from '../stores/mail'
+import { TAGS } from '../stores/mail/constants'
 import { extIcon, extColor } from '../utils/helpers'
 import { activeTheme, isThunderbirdTheme, roleValue } from '../utils/theme'
 import Icon from './Icon.vue'
@@ -201,8 +202,24 @@ const srcdoc = computed(() => {
                 <button type="button" @click="moreAction(() => mail.toggleRead())">
                   <Icon name="circle-dot" :size="13" /> Segna come letto / non letto
                 </button>
+                <button type="button" @click="moreAction(() => mail.toggleStar())">
+                  <Icon name="star" :size="13" /> Speciale / non speciale
+                </button>
                 <button type="button" @click="moreAction(() => mail.fetchFolderMessages(mail.folder))">
                   <Icon name="refresh-cw" :size="13" /> Aggiorna cartella
+                </button>
+                <div class="tb-more-sep"></div>
+                <button
+                  v-for="t in TAGS"
+                  :key="t.id"
+                  type="button"
+                  :class="['tb-more-tag', `tb-tag-dot-${t.key}`, { on: m.tags?.includes(t.id) }]"
+                  :title="`Etichetta ${t.name} (tasto ${t.key})`"
+                  @click="moreAction(() => mail.toggleTag(t.id))"
+                >
+                  <span class="tb-tag-dot"></span>
+                  <span class="flex-1">{{ t.name }}</span>
+                  <span class="tb-tag-key">{{ t.key }}</span>
                 </button>
               </div>
             </div>

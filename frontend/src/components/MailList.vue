@@ -8,7 +8,9 @@
  * bar, the column headers and one-line message rows.
  */
 
+import { computed, nextTick, ref, watch } from 'vue'
 import { useMailStore } from '../stores/mail'
+import { TAGS } from '../stores/mail/constants'
 import { formatDate, formatTbDate, folderLabelIt } from '../utils/helpers'
 import { isThunderbirdTheme } from '../utils/theme'
 import type { MailMessage } from '../types'
@@ -16,6 +18,95 @@ import Icon from './Icon.vue'
 
 /** Mail store instance containing visible mails and selection state */
 const mail = useMailStore()
+
+/** Resizable columns of the Thunderbird list (widths in px, saved in localStorage) */
+const COL_FROM_KEY = 'cubemail.tb.colFrom'
+const COL_DATE_KEY = 'cubemail.tb.colDate'
+const FROM_MIN = 80
+const FROM_MAX = 420
+const DATE_MIN = 60
+const DATE_MAX = 240
+
+/** Clamps a column width between the given limits */
+function clamp(v: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, Math.round(v)))
+}
+
+/** Reads a saved column width, or returns the fallback */
+function readWidth(key: string, fallback: number, min: number, max: number): number {
+  try {
+    const raw = Number(localStorage.getItem(key))
+    return Number.isFinite(raw) && raw > 0 ? clamp(raw, min, max) : fallback
+  } catch {
+    return fallback
+  }
+}
+
+const colFrom = ref(readWidth(COL_FROM_KEY, 150, FROM_MIN, FROM_MAX))
+const colDate = ref(readWidth(COL_DATE_KEY, 108, DATE_MIN, DATE_MAX))
+/** Grid template shared by the header and the rows, so columns stay aligned while resizing */
+const gridCols = computed(() => `32px ${colFrom.value}px minmax(180px, 1fr) ${colDate.value}px`)
+
+/** Handler that will be attached to the window while a column resize is in progress */
+let stopResize: (() => void) | null = null
+
+/**
+ * Starts a drag resize of a column. `from` uses the right edge of the column,
+ * `date` the left edge (drag left to widen the date column).
+ */
+function startResize(which: 'from' | 'date', e: PointerEvent): void {
+  e.preventDefault()
+  e.stopPropagation()
+  stopResize?.()
+  const startX = e.clientX
+  const start = which === 'from' ? colFrom.value : colDate.value
+  const move = (ev: PointerEvent) => {
+    const dx = ev.clientX - startX
+    if (which === 'from') colFrom.value = clamp(start + dx, FROM_MIN, FROM_MAX)
+    else colDate.value = clamp(start - dx, DATE_MIN, DATE_MAX)
+  }
+  const up = () => {
+    stopResize?.()
+  }
+  stopResize = () => {
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', up)
+    document.body.style.cursor = ''
+    stopResize = null
+    try {
+      localStorage.setItem(COL_FROM_KEY, String(colFrom.value))
+      localStorage.setItem(COL_DATE_KEY, String(colDate.value))
+    } catch {
+      /* storage not available: keep widths for this session only */
+    }
+  }
+  document.body.style.cursor = 'col-resize'
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', up)
+}
+
+/** Reference of the quick filter field, focused by the Ctrl+Shift+K shortcut */
+const filterInput = ref<HTMLInputElement | null>(null)
+watch(
+  () => mail.focusFilterSeq,
+  async () => {
+    await nextTick()
+    filterInput.value?.focus()
+    filterInput.value?.select()
+  },
+)
+
+/** CSS class of the first tag of a message: Thunderbird colors the row text with the tag color */
+function tagClass(m: MailMessage): string {
+  const first = TAGS.find((t) => m.tags?.includes(t.id))
+  return first ? `tb-tag-${first.key}` : ''
+}
+
+/** Names of the tags of a message, for the row tooltip */
+function tagsTitle(m: MailMessage): string {
+  const names = TAGS.filter((t) => m.tags?.includes(t.id)).map((t) => t.name)
+  return names.length ? `Etichette: ${names.join(', ')}` : ''
+}
 
 /** Toggles of the second Thunderbird filter row: the field searched by the filter text */
 const filterFields = [
@@ -89,8 +180,10 @@ function onDragStart(event: DragEvent, message: MailMessage) {
       <div class="tb-filter-input">
         <Icon name="search" :size="13" class="tb-filter-lens" />
         <input
+          ref="filterInput"
           type="text"
-          placeholder="Cerca…"
+          placeholder="Filtra messaggi…"
+          title="Filtra i messaggi (Ctrl+Maiusc+K)"
           :value="mail.query"
           @input="mail.query = ($event.target as HTMLInputElement).value"
         />
@@ -122,7 +215,12 @@ function onDragStart(event: DragEvent, message: MailMessage) {
       >
         <Icon name="users" :size="13" /><span>In rubrica</span>
       </button>
-      <button type="button" class="tb-qf-btn" disabled title="Le etichette non sono disponibili">
+      <button
+        type="button"
+        :class="['tb-qf-btn', { on: mail.quickFilter.tags }]"
+        title="Mostra solo i messaggi con etichette"
+        @click="mail.quickFilter.tags = !mail.quickFilter.tags"
+      >
         <Icon name="tag" :size="13" /><span>Etichette</span>
       </button>
       <button
@@ -151,12 +249,33 @@ function onDragStart(event: DragEvent, message: MailMessage) {
       </button>
     </div>
 
-    <!-- Column headers -->
-    <div class="tb-cols flex items-center px-2 text-[11px] text-fg-muted border-b border-line flex-shrink-0">
-      <span class="w-[32px]"></span>
-      <span class="flex-[0_0_150px]">Corrispondenti</span>
-      <span class="flex-1">Oggetto</span>
-      <span class="flex-[0_0_108px] text-right">Data</span>
+    <!-- Column headers (resizable by dragging the edges, as in Thunderbird) -->
+    <div
+      class="tb-cols text-[11px] text-fg-muted border-b border-line flex-shrink-0"
+      :style="{ gridTemplateColumns: gridCols }"
+    >
+      <span></span>
+      <span class="tb-col">
+        Corrispondenti
+        <button
+          type="button"
+          class="tb-col-resize tb-col-resize-end"
+          title="Trascina per ridimensionare la colonna"
+          aria-label="Ridimensiona la colonna Corrispondenti"
+          @pointerdown="startResize('from', $event)"
+        ></button>
+      </span>
+      <span>Oggetto</span>
+      <span class="tb-col">
+        Data
+        <button
+          type="button"
+          class="tb-col-resize tb-col-resize-start"
+          title="Trascina per ridimensionare la colonna"
+          aria-label="Ridimensiona la colonna Data"
+          @pointerdown="startResize('date', $event)"
+        ></button>
+      </span>
     </div>
 
     <!-- Empty state -->
@@ -172,7 +291,9 @@ function onDragStart(event: DragEvent, message: MailMessage) {
       <div
         v-for="m in mail.visibleMails"
         :key="m.id"
-        :class="['mail-row tb-row', { unread: m.unread, selected: m.id === mail.selectedId }]"
+        :class="['mail-row tb-row', { unread: m.unread, selected: m.id === mail.selectedId }, tagClass(m)]"
+        :style="{ gridTemplateColumns: gridCols }"
+        :title="tagsTitle(m)"
         draggable="true"
         @dragstart="onDragStart($event, m)"
         @click="mail.selectMsg(m.id)"

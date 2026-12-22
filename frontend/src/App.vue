@@ -37,21 +37,64 @@ const mail = useMailStore()
 
 /**
  * Handles global keydown shortcuts when input fields are not focused and
- * the mail composer is closed. Supports Vim-like J/K keys for navigation,
- * R for reply, E for archiving, #/Delete for deleting, and C for composing.
+ * the mail composer is closed, like Thunderbird: J/K next/previous message,
+ * N next unread, 1-5 message tags, S star, M read/unread, R reply,
+ * Shift+R reply all, F forward, E archive, #/Delete delete, C compose.
+ * Ctrl shortcuts: Ctrl+Shift+K focuses the quick filter, Ctrl+R reply,
+ * Ctrl+Shift+R reply all, Ctrl+Shift+F forward.
  *
  * @param e - The keyboard event payload.
  */
 function onKey(e) {
-  if (['INPUT', 'TEXTAREA'].includes(e.target.tagName) || mail.composer !== null) return
+  const t = e.target as HTMLElement | null
+  if (
+    ['INPUT', 'TEXTAREA', 'SELECT'].includes(t?.tagName || '') ||
+    t?.isContentEditable ||
+    mail.composer !== null ||
+    mail.sourceMail !== null
+  )
+    return
+
+  // Ctrl/Meta combos (Thunderbird shortcuts). Ctrl+Shift+K works in every view.
+  if (e.ctrlKey || e.metaKey) {
+    const k = e.key.toLowerCase()
+    if (e.shiftKey && k === 'k') {
+      e.preventDefault()
+      mail.focusQuickFilter()
+    } else if (k === 'r') {
+      e.preventDefault()
+      if (e.shiftKey && !e.altKey) mail.replyAll()
+      else if (!e.shiftKey) mail.reply()
+    } else if (e.shiftKey && k === 'f') {
+      e.preventDefault()
+      mail.forward()
+    }
+    return
+  }
+  if (e.altKey || mail.view !== 'mail') return
+
   const list = mail.visibleMails
   const i = list.findIndex((m) => m.id === mail.selectedId)
-  if (e.key === 'j') mail.selectedId = list[Math.min(i + 1, list.length - 1)]?.id ?? mail.selectedId
-  else if (e.key === 'k') mail.selectedId = list[Math.max(i - 1, 0)]?.id ?? mail.selectedId
-  else if (e.key === 'r') mail.reply()
-  else if (e.key === 'e') mail.archiveMail()
-  else if (e.key === '#' || e.key === 'Delete') mail.deleteMail()
-  else if (e.key === 'c') mail.compose()
+  const key = e.key
+  if (key === 'j' || key === 'k') {
+    const next = key === 'j' ? list[Math.min(i + 1, list.length - 1)] : list[Math.max(i - 1, 0)]
+    if (next) mail.selectMsg(next.id)
+  } else if (key === 'n') {
+    // Next unread message, wrapping around the list
+    const order = [...list.slice(i + 1), ...list.slice(0, i + 1)]
+    const next = order.find((m) => m.unread)
+    if (next) mail.selectMsg(next.id)
+  } else if (key >= '1' && key <= '5') {
+    mail.toggleTag(`label${key}`)
+  } else if (key === 's') mail.toggleStar()
+  else if (key === 'm') mail.toggleRead()
+  else if (key === 'r') {
+    if (e.shiftKey) mail.replyAll()
+    else mail.reply()
+  } else if (key === 'f') mail.forward()
+  else if (key === 'e') mail.archiveMail()
+  else if (key === '#' || key === 'Delete') mail.deleteMail()
+  else if (key === 'c') mail.compose()
 }
 
 /**

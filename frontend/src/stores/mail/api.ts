@@ -66,6 +66,7 @@ export function useMailApi({ auth, folders, mails, folder, selectedId }: MailApi
         snippet: m.subject || '',
         unread: !m.seen,
         starred: !!m.flagged,
+        tags: Array.isArray(m.keywords) ? (m.keywords as unknown[]).map((k) => String(k).toLowerCase()) : [],
         size: Number(m.size) || 0,
         attachments: [],
         htmlBody: '',
